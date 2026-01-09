@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @State private var showSupabaseTest = false
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -109,6 +111,34 @@ struct ProfileView: View {
                     .background(Color.white)
                     .cornerRadius(24)
                     .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+
+                    // Developer Menu Group
+                    VStack(spacing: 0) {
+                        Button {
+                            showSupabaseTest = true
+                        } label: {
+                            HStack(spacing: 16) {
+                                Image(systemName: "wrench.and.screwdriver.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundColor(.gray)
+                                    .frame(width: 32)
+
+                                Text("Supabase 连接测试")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundColor(.primary)
+
+                                Spacer()
+
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.gray.opacity(0.5))
+                            }
+                            .padding(16)
+                        }
+                    }
+                    .background(Color.white)
+                    .cornerRadius(24)
+                    .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
                 }
                 .padding(.horizontal, 24)
                 .offset(y: -80)
@@ -117,6 +147,9 @@ struct ProfileView: View {
         }
         .background(.background)
         .ignoresSafeArea(edges: .top)
+        .sheet(isPresented: $showSupabaseTest) {
+            SupabaseTestView()
+        }
     }
 }
 
