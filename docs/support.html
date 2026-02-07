@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术支持 - Petpal 我的宠物</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #f5576c;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h2 {
+            color: #f093fb;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        h3 {
+            color: #f5576c;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .faq-item {
+            background: #fff5f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .faq-item h3 {
+            margin-top: 0;
+        }
+
+        .contact-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .contact-box h2 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .contact-box a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .contact-box a:hover {
+            text-decoration: underline;
+        }
+
+        .version-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ 技术支持</h1>
+        <p class="subtitle">遇到问题？我们随时为您提供帮助！</p>
+
+        <h2>📱 应用信息</h2>
+        <ul>
+            <li><strong>应用名称</strong>：Petpal - 我的宠物</li>
+            <li><strong>当前版本</strong>：v1.0.0</li>
+            <li><strong>支持系统</strong>：iOS 14.0 及以上</li>
+            <li><strong>开发者</strong>：Petpal Team</li>
+        </ul>
+
+        <h2>❓ 常见问题（FAQ）</h2>
+
+        <div class="faq-item">
+            <h3>Q1: 如何创建账户？</h3>
+            <p><strong>A:</strong> 您可以通过以下方式注册：</p>
+            <ul>
+                <li>邮箱注册：输入邮箱后会收到验证码</li>
+                <li>Google 登录：使用您的 Google 账号快速登录</li>
+            </ul>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q2: 如何添加宠物？</h3>
+            <p><strong>A:</strong> 在"我的"页面点击"添加你的第一只宠物"按钮，填写宠物信息即可。您可以上传照片让 AI 自动分析宠物性格！</p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q3: AI 聊天功能如何使用？</h3>
+            <p><strong>A:</strong> 添加宠物后，点击宠物卡片上的"聊天"按钮即可开始对话。AI 会模拟您宠物的性格进行回复。</p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q4: 如何生成宠物艺术照？</h3>
+            <p><strong>A:</strong> 在首页点击"读心"标签，选择"艺术照生成"，上传宠物照片并选择风格即可。</p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q5: 我的数据安全吗？</h3>
+            <p><strong>A:</strong> 是的！我们使用：</p>
+            <ul>
+                <li>HTTPS 加密传输</li>
+                <li>行级安全策略（RLS）保护数据库</li>
+                <li>密码加密存储</li>
+            </ul>
+            <p>详见 <a href="./privacy-policy.html" style="color: #f5576c;">隐私政策</a></p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q6: 如何删除账户？</h3>
+            <p><strong>A:</strong> 在"我的"页面找到"删除账户"选项。⚠️ 注意：此操作不可撤销，会永久删除所有数据。</p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q7: 应用闪退或卡顿怎么办？</h3>
+            <p><strong>A:</strong> 请尝试：</p>
+            <ol>
+                <li>重启应用</li>
+                <li>检查网络连接</li>
+                <li>更新到最新版本</li>
+                <li>重启设备</li>
+            </ol>
+            <p>如果问题依然存在，请联系我们并提供设备型号和 iOS 版本。</p>
+        </div>
+
+        <div class="faq-item">
+            <h3>Q8: 忘记密码怎么办？</h3>
+            <p><strong>A:</strong> 在登录页面点击"忘记密码"，输入注册邮箱即可收到重置链接。</p>
+        </div>
+
+        <h2>🐛 问题反馈</h2>
+        <p>如果您遇到 Bug 或有功能建议，请提供以下信息：</p>
+        <ul>
+            <li>设备型号（如：iPhone 15 Pro）</li>
+            <li>iOS 版本（如：iOS 17.2）</li>
+            <li>应用版本（如：v1.0.0）</li>
+            <li>问题详细描述或截图</li>
+            <li>复现步骤</li>
+        </ul>
+
+        <h2>📄 相关链接</h2>
+        <ul>
+            <li><a href="./privacy-policy.html" style="color: #f5576c;">隐私政策</a></li>
+            <li><a href="https://github.com/anthropics/claude-code/issues" style="color: #f5576c;">GitHub Issues</a>（Bug 反馈）</li>
+        </ul>
+
+        <h2>💡 提示</h2>
+        <p>为了获得最佳体验，我们建议：</p>
+        <ul>
+            <li>保持良好的网络连接</li>
+            <li>定期更新应用到最新版本</li>
+            <li>上传清晰的宠物照片以获得更好的 AI 分析结果</li>
+            <li>及时同步数据（应用会自动同步到云端）</li>
+        </ul>
+
+        <div class="version-info">
+            <p><strong>系统要求：</strong></p>
+            <ul>
+                <li>iOS 14.0 或更高版本</li>
+                <li>网络连接（用于 AI 功能）</li>
+                <li>相机权限（用于拍照上传）</li>
+                <li>相册权限（用于保存艺术照）</li>
+            </ul>
+        </div>
+
+        <div class="contact-box">
+            <h2>📧 联系我们</h2>
+            <p style="margin-bottom: 20px;">需要进一步帮助？随时联系我们！</p>
+            <p>
+                <strong>客服邮箱：</strong><br>
+                <a href="mailto:support@petpal.app">support@petpal.app</a>
+            </p>
+            <p style="margin-top: 20px; font-size: 0.9em;">
+                工作时间：周一至周五 9:00-18:00（北京时间）<br>
+                通常在 24 小时内回复
+            </p>
+        </div>
+    </div>
+</body>
+</html>
