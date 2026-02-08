@@ -1,0 +1,78 @@
+# ============================================
+# Environment Variables - NEVER commit these!
+# ============================================
+.env
+*.env
+flutter_petpal/.env
+
+# ============================================
+# API Keys and Secrets
+# ============================================
+# iOS
+Petpal/Config/APIConfig.swift
+
+# Flutter
+flutter_petpal/lib/config/api_config.dart
+
+# ============================================
+# Xcode
+# ============================================
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+*.xcworkspace/*
+!*.xcworkspace/contents.xcworkspacedata
+!*.xcworkspace/xcshareddata/
+
+# User-specific files
+*.xcuserstate
+*.xcuserdatad/
+
+# Build products
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# ============================================
+# Flutter
+# ============================================
+flutter_petpal/.dart_tool/
+flutter_petpal/.flutter-plugins
+flutter_petpal/.flutter-plugins-dependencies
+flutter_petpal/.packages
+flutter_petpal/build/
+flutter_petpal/pubspec.lock
+
+# ============================================
+# macOS
+# ============================================
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ============================================
+# IDEs
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# MCP config (contains access tokens)
+# ============================================
+.mcp.json
+
+# ============================================
+# Node modules (for MCP or other tools)
+# ============================================
+node_modules/
+
+# ============================================
+# Logs
+# ============================================
+*.log

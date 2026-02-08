@@ -9,107 +9,168 @@ import SwiftUI
 
 struct MainTabView: View {
     @State private var selectedTab = 0
-    @State private var showAIAssistant = false
+    @State private var showMindReader = false  // 读心术
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Content
-            TabView(selection: $selectedTab) {
-                HealthView()
-                    .tag(0)
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                // 内容区域 - 占据除 TabBar 外的所有空间
+                ZStack {
+                    // MVP: 简化首页
+                    PetHomeView()
+                        .opacity(selectedTab == 0 ? 1 : 0)
+                        .zIndex(selectedTab == 0 ? 1 : 0)
 
-                SocialView()
-                    .tag(1)
+                    // 我的页面
+                    ProfileView()
+                        .opacity(selectedTab == 1 ? 1 : 0)
+                        .zIndex(selectedTab == 1 ? 1 : 0)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                Color.clear
-                    .tag(2)
-
-                ServiceView()
-                    .tag(3)
-
-                ProfileView()
-                    .tag(4)
+                // 底部 TabBar（MVP 简化版）
+                MVPTabBar(selectedTab: $selectedTab, showMindReader: $showMindReader)
             }
-            #if os(iOS)
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            #endif
-
-            // Custom Tab Bar
-            CustomTabBar(selectedTab: $selectedTab, showAIAssistant: $showAIAssistant)
         }
-        .sheet(isPresented: $showAIAssistant) {
-            AIAssistantView()
+        .fullScreenCover(isPresented: $showMindReader) {
+            MindReaderView()
         }
-        .ignoresSafeArea(.keyboard)
     }
 }
 
-struct CustomTabBar: View {
+// MARK: - MVP 简化版 TabBar（只有首页、读心、我的）
+struct MVPTabBar: View {
     @Binding var selectedTab: Int
-    @Binding var showAIAssistant: Bool
+    @Binding var showMindReader: Bool
 
     var body: some View {
-        ZStack(alignment: .top) {
-            // Tab Bar Background
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
+        ZStack {
+            // Tab Bar 背景
+            Rectangle()
                 .fill(Color.white)
-                .frame(height: 80)
-                .shadow(color: Color.black.opacity(0.05), radius: 20, x: 0, y: -4)
+                .frame(height: 90)
+                .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: -4)
 
+            // Tab 按钮
             HStack(spacing: 0) {
-                TabBarButton(icon: "house.fill", label: "管家", isSelected: selectedTab == 0) {
+                TabBarButton(icon: "house.fill", label: "首页", isSelected: selectedTab == 0) {
                     selectedTab = 0
                 }
 
-                TabBarButton(icon: "person.2.fill", label: "社区", isSelected: selectedTab == 1) {
+                // 中间留空给读心术按钮
+                Spacer()
+                    .frame(width: 100)
+
+                TabBarButton(icon: "person.fill", label: "我的", isSelected: selectedTab == 1) {
                     selectedTab = 1
                 }
-
-                Spacer()
-                    .frame(width: 60)
-
-                TabBarButton(icon: "map.fill", label: "服务", isSelected: selectedTab == 3) {
-                    selectedTab = 3
-                }
-
-                TabBarButton(icon: "person.fill", label: "我的", isSelected: selectedTab == 4) {
-                    selectedTab = 4
-                }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+            .padding(.horizontal, 40)
+            .padding(.bottom, 20)
 
-            // AI Button
-            VStack(spacing: 4) {
+            // 读心术悬浮按钮（核心爆点）
+            VStack(spacing: 2) {
                 Button {
-                    showAIAssistant = true
+                    showMindReader = true
                 } label: {
                     ZStack {
                         Circle()
                             .fill(
                                 LinearGradient(
-                                    colors: [Color.orange, Color.yellow],
+                                    colors: [Color.orange, Color.pink],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
                             )
                             .frame(width: 64, height: 64)
-                            .shadow(color: Color.orange.opacity(0.4), radius: 8, x: 0, y: 4)
+                            .shadow(color: Color.orange.opacity(0.5), radius: 10, x: 0, y: 4)
 
-                        Image(systemName: "sparkles")
+                        Image(systemName: "camera.fill")
                             .font(.system(size: 28, weight: .bold))
                             .foregroundColor(.white)
                     }
                 }
-                .offset(y: -32)
+                .offset(y: -28)
 
-                Text("AI助手")
-                    .font(.system(size: 10, weight: .medium))
+                Text("读心")
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(.orange)
-                    .offset(y: -28)
+                    .offset(y: -22)
             }
         }
-        .frame(height: 80)
+        .frame(height: 90)
+    }
+}
+
+// MARK: - 原版 TabBar（隐藏，以后恢复用）
+struct CustomTabBar: View {
+    @Binding var selectedTab: Int
+    @Binding var showMindReader: Bool
+
+    var body: some View {
+        ZStack {
+            // Tab Bar 背景
+            Rectangle()
+                .fill(Color.white)
+                .frame(height: 90)
+                .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: -4)
+
+            // Tab 按钮
+            HStack(spacing: 0) {
+                TabBarButton(icon: "house.fill", label: "管家", isSelected: selectedTab == 0) {
+                    selectedTab = 0
+                }
+
+                TabBarButton(icon: "map.fill", label: "服务", isSelected: selectedTab == 1) {
+                    selectedTab = 1
+                }
+
+                // 中间留空给读心术按钮
+                Spacer()
+                    .frame(width: 80)
+
+                TabBarButton(icon: "list.bullet.rectangle", label: "订单", isSelected: selectedTab == 2) {
+                    selectedTab = 2
+                }
+
+                TabBarButton(icon: "person.fill", label: "我的", isSelected: selectedTab == 3) {
+                    selectedTab = 3
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 20)
+
+            // 读心术悬浮按钮（核心爆点）
+            VStack(spacing: 2) {
+                Button {
+                    showMindReader = true
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.orange, Color.pink],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 60, height: 60)
+                            .shadow(color: Color.orange.opacity(0.5), radius: 10, x: 0, y: 4)
+
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 26, weight: .bold))
+                            .foregroundColor(.white)
+                    }
+                }
+                .offset(y: -24)
+
+                Text("读心")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.orange)
+                    .offset(y: -18)
+            }
+        }
+        .frame(height: 90)
     }
 }
 
@@ -123,9 +184,8 @@ struct TabBarButton: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 24, weight: .regular))
+                    .font(.system(size: 22, weight: .regular))
                     .foregroundColor(isSelected ? .orange : .gray)
-                    .scaleEffect(isSelected ? 1.1 : 1.0)
 
                 Text(label)
                     .font(.system(size: 10, weight: .medium))

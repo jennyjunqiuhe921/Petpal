@@ -1,0 +1,46 @@
+name: flutter_petpal
+description: PetPal - 宠物服务平台 Flutter 版
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Supabase
+  supabase_flutter: ^2.3.0
+
+  # 地图
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.0
+
+  # 定位
+  geolocator: ^11.0.0
+
+  # 网络请求
+  http: ^1.2.0
+
+  # UI 组件
+  cupertino_icons: ^1.0.6
+  cached_network_image: ^3.3.1
+
+  # 图片选取
+  image_picker: ^1.0.4
+
+  # 环境变量管理
+  flutter_dotenv: ^5.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  # 环境变量文件
+  assets:
+    - .env

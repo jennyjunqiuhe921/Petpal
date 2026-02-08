@@ -6,9 +6,32 @@
 //
 
 import SwiftUI
+import Auth
+import SafariServices
+
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 struct ProfileView: View {
+    // 环境对象：获取认证管理器
+    @EnvironmentObject var authManager: AuthManager
+
+    // 状态变量
     @State private var showSupabaseTest = false
+    @State private var showLogoutConfirmation = false
+    @State private var isLoggingOut = false
+
+    // 删除账户相关
+    @State private var showDeleteAccountConfirmation = false
+    @State private var isDeletingAccount = false
+    @State private var deleteAccountError: String?
+
+    // 网页链接相关
+    @State private var showPrivacyPolicy = false
+    @State private var showSupport = false
 
     var body: some View {
         ScrollView {
@@ -42,9 +65,9 @@ struct ProfileView: View {
                         )
                         .frame(width: 96, height: 96)
                         .overlay(
-                            Image(systemName: "person.fill")
-                                .font(.system(size: 40))
-                                .foregroundColor(.white)
+                            Image(systemName: "person.circle.fill")
+                                .font(.system(size: 96))
+                                .foregroundColor(.orange.opacity(0.6))
                         )
                         .overlay(
                             Button {} label: {
@@ -58,24 +81,26 @@ struct ProfileView: View {
                         )
                         .offset(y: -48)
 
-                    Text("爱宠铲屎官")
+                    // 用户名（从邮箱提取）
+                    Text(username)
                         .font(.system(size: 20, weight: .bold))
                         .offset(y: -40)
 
-                    Text("ID: 9527 • 北京朝阳")
+                    // 用户邮箱
+                    Text(userEmail)
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                         .offset(y: -36)
 
                     // Stats
                     HStack(spacing: 0) {
-                        StatItem(value: "2", label: "毛孩子")
+                        StatItem(value: "\(PetManager.shared.pets.count)", label: "毛孩子")
                         Divider().frame(height: 40)
-                        StatItem(value: "128", label: "获赞")
+                        StatItem(value: "0", label: "获赞")
                         Divider().frame(height: 40)
-                        StatItem(value: "56", label: "关注")
+                        StatItem(value: "0", label: "关注")
                         Divider().frame(height: 40)
-                        StatItem(value: "12", label: "粉丝")
+                        StatItem(value: "0", label: "粉丝")
                     }
                     .padding(.top, -20)
                     .padding(.bottom, 24)
@@ -88,31 +113,94 @@ struct ProfileView: View {
                 .padding(.horizontal, 24)
                 .offset(y: -96)
 
+                // 占位（保持布局间距）
+                Spacer()
+                    .frame(height: 16)
+                    .offset(y: -80)
+
                 // Menu Groups
                 VStack(spacing: 16) {
-                    // First Menu Group
+                    // 会员中心
                     VStack(spacing: 0) {
-                        MenuItem(icon: "bag.fill", label: "我的订单", badge: "2", badgeColor: .red)
-                        Divider().padding(.leading, 64)
-                        MenuItem(icon: "creditcard.fill", label: "我的钱包", value: "¥1,250")
-                        Divider().padding(.leading, 64)
-                        MenuItem(icon: "heart.fill", label: "收藏的服务")
+                        NavigationLink {
+                            SubscriptionManagementView()
+                        } label: {
+                            HStack(spacing: 16) {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(
+                                        LinearGradient(colors: [.purple, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                    )
+                                    .frame(width: 32)
+
+                                Text("会员中心")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundColor(.primary)
+
+                                Spacer()
+
+                                if StoreManager.shared.isPremium {
+                                    Text("VIP")
+                                        .font(.system(size: 10, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(
+                                            LinearGradient(colors: [.purple, .orange], startPoint: .leading, endPoint: .trailing)
+                                        )
+                                        .clipShape(Capsule())
+                                } else {
+                                    Text("免费版")
+                                        .font(.system(size: 12))
+                                        .foregroundColor(.secondary)
+                                }
+
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.gray.opacity(0.5))
+                            }
+                            .padding(16)
+                        }
                     }
                     .background(Color.white)
                     .cornerRadius(24)
                     .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
 
-                    // Second Menu Group
+                    // 账号与安全
                     VStack(spacing: 0) {
-                        MenuItem(icon: "shield.fill", label: "宠物保险", badge: "未激活", badgeColor: .gray)
+                        // 隐私政策
+                        Button {
+                            showPrivacyPolicy = true
+                        } label: {
+                            MenuItemContent(icon: "hand.raised.fill", label: "隐私政策")
+                        }
                         Divider().padding(.leading, 64)
-                        MenuItem(icon: "questionmark.circle.fill", label: "帮助与客服")
+
+                        // 技术支持
+                        Button {
+                            showSupport = true
+                        } label: {
+                            MenuItemContent(icon: "lifepreserver.fill", label: "技术支持")
+                        }
+                        Divider().padding(.leading, 64)
+
+                        // 语言设置（固定中文）
+                        MenuItem(icon: "globe", label: "语言设置", value: "中文")
                     }
                     .background(Color.white)
                     .cornerRadius(24)
                     .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
 
-                    // Developer Menu Group
+                    // 其他
+                    VStack(spacing: 0) {
+                        MenuItem(icon: "info.circle.fill", label: "关于 Petpal", value: "v1.0.0")
+                    }
+                    .background(Color.white)
+                    .cornerRadius(24)
+                    .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+
+                    // Developer Menu Group (仅在开发环境显示)
+                    #if DEBUG
                     VStack(spacing: 0) {
                         Button {
                             showSupabaseTest = true
@@ -139,19 +227,167 @@ struct ProfileView: View {
                     .background(Color.white)
                     .cornerRadius(24)
                     .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                    #endif
+
+                    // 退出登录按钮
+                    Button {
+                        showLogoutConfirmation = true
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if isLoggingOut {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .red))
+                                    .padding(.trailing, 8)
+                            }
+                            Text(isLoggingOut ? "退出中..." : "退出登录")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.red)
+                            Spacer()
+                        }
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(24)
+                        .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                    }
+                    .disabled(isLoggingOut)
+
+                    // 删除账户按钮
+                    Button {
+                        showDeleteAccountConfirmation = true
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if isDeletingAccount {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .red))
+                                    .padding(.trailing, 8)
+                            }
+                            Text(isDeletingAccount ? "删除中..." : "删除账户")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.red)
+                            Spacer()
+                        }
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(24)
+                        .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                    }
+                    .disabled(isDeletingAccount)
                 }
                 .padding(.horizontal, 24)
-                .offset(y: -80)
-                .padding(.bottom, 100)
+                .offset(y: -64)
+                .padding(.bottom, 120)
             }
         }
-        .background(.background)
+        #if canImport(UIKit)
+        .background(Color(UIColor.systemGroupedBackground))
+        #else
+        .background(Color(NSColor.windowBackgroundColor))
+        #endif
         .ignoresSafeArea(edges: .top)
         .sheet(isPresented: $showSupabaseTest) {
             SupabaseTestView()
         }
+        .sheet(isPresented: $showPrivacyPolicy) {
+            #if canImport(UIKit)
+            SafariView(url: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/privacy-policy.html")!)
+            #endif
+        }
+        .sheet(isPresented: $showSupport) {
+            #if canImport(UIKit)
+            SafariView(url: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/support.html")!)
+            #endif
+        }
+        .confirmationDialog(
+            "确认退出登录？",
+            isPresented: $showLogoutConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("退出登录", role: .destructive) {
+                performLogout()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("退出后需要重新登录才能使用")
+        }
+        .confirmationDialog(
+            "确认删除账户？",
+            isPresented: $showDeleteAccountConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("永久删除账户", role: .destructive) {
+                performDeleteAccount()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("⚠️ 此操作不可撤销！\n删除账户后，您的所有数据（包括宠物信息、聊天记录等）将被永久删除。")
+        }
+        .alert("删除账户失败", isPresented: .constant(deleteAccountError != nil)) {
+            Button("确定") {
+                deleteAccountError = nil
+            }
+        } message: {
+            if let error = deleteAccountError {
+                Text(error)
+            }
+        }
+    }
+
+    // MARK: - Computed Properties
+
+    /// 用户名（从邮箱提取）
+    private var username: String {
+        guard let email = authManager.currentUser?.email else {
+            return "未登录用户"
+        }
+        return email.components(separatedBy: "@").first ?? "用户"
+    }
+
+    /// 用户邮箱
+    private var userEmail: String {
+        authManager.currentUser?.email ?? "未登录"
+    }
+
+    // MARK: - Methods
+
+    /// 执行登出操作
+    private func performLogout() {
+        isLoggingOut = true
+
+        Task {
+            await authManager.signOut()
+
+            await MainActor.run {
+                isLoggingOut = false
+            }
+        }
+    }
+
+    /// 执行删除账户操作
+    private func performDeleteAccount() {
+        isDeletingAccount = true
+        deleteAccountError = nil
+
+        Task {
+            let result = await authManager.deleteAccount()
+
+            await MainActor.run {
+                isDeletingAccount = false
+
+                switch result {
+                case .success:
+                    // 删除成功，会自动退出登录
+                    print("✅ 账户已成功删除")
+                case .failure(let error):
+                    deleteAccountError = error.localizedDescription
+                }
+            }
+        }
     }
 }
+
+// MARK: - Supporting Views
 
 struct StatItem: View {
     let value: String
@@ -179,42 +415,69 @@ struct MenuItem: View {
 
     var body: some View {
         Button {} label: {
-            HStack(spacing: 16) {
-                Image(systemName: icon)
-                    .font(.system(size: 20))
-                    .foregroundColor(.gray)
-                    .frame(width: 32)
-
-                Text(label)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.primary)
-
-                Spacer()
-
-                if let value = value {
-                    Text(value)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.primary)
-                }
-
-                if let badge = badge {
-                    Text(badge)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(badgeColor))
-                }
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14))
-                    .foregroundColor(.gray.opacity(0.5))
-            }
-            .padding(16)
+            MenuItemContent(icon: icon, label: label, value: value, badge: badge, badgeColor: badgeColor)
         }
     }
 }
 
+struct MenuItemContent: View {
+    let icon: String
+    let label: String
+    var value: String? = nil
+    var badge: String? = nil
+    var badgeColor: Color = .orange
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.system(size: 20))
+                .foregroundColor(.gray)
+                .frame(width: 32)
+
+            Text(label)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundColor(.primary)
+
+            Spacer()
+
+            if let value = value {
+                Text(value)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(.primary)
+            }
+
+            if let badge = badge {
+                Text(badge)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(badgeColor))
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14))
+                .foregroundColor(.gray.opacity(0.5))
+        }
+        .padding(16)
+    }
+}
+
+// MARK: - Safari View
+
+#if canImport(UIKit)
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        return SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
+}
+#endif
+
 #Preview {
     ProfileView()
+        .environmentObject(AuthManager.shared)
 }

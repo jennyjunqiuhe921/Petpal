@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.516086676644-37l361m355k2cleh1hnruegsjt1lcto1</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>516086676644-37l361m355k2cleh1hnruegsjt1lcto1.apps.googleusercontent.com</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Petpal需要访问相机来拍摄宠物照片，通过读心术听见它的心里话</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Petpal需要访问相册来选择宠物照片，通过读心术听见它的心里话</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Petpal需要保存分享卡片到您的相册</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Petpal需要访问麦克风来进行语音输入，让您更方便地与AI助手交流</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Petpal需要使用语音识别功能，将您的语音转换为文字发送给AI助手</string>
+</dict>
+</plist>

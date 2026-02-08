@@ -1,0 +1,183 @@
+{
+  "identifier" : "E9A1B2C3-D4E5-F6A7-B8C9-D0E1F2A3B4C5",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "6",
+      "familyShareable" : false,
+      "internalID" : "A1B2C3D4-0001",
+      "localizations" : [
+        {
+          "description" : "生成1张AI艺术照",
+          "displayName" : "艺术照 x1",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.petpal.art.single",
+      "referenceName" : "艺术照单张",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "12",
+      "familyShareable" : false,
+      "internalID" : "A1B2C3D4-0002",
+      "localizations" : [
+        {
+          "description" : "50条AI聊天额度",
+          "displayName" : "聊天 50条包",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.petpal.chat.50pack",
+      "referenceName" : "聊天50条包",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "PetpalApp",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_lastVerificationError" : "",
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B2C3D4E5-F6A7-B8C9-D0E1-F2A3B4C5D6E7",
+      "localizations" : [
+
+      ],
+      "name" : "PetPal Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "30",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "A1B2C3D4-0003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "按月购买，不自动续费",
+              "displayName" : "月卡",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.petpal.premium.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "PetPal月卡",
+          "subscriptionGroupID" : "B2C3D4E5-F6A7-B8C9-D0E1-F2A3B4C5D6E7",
+          "type" : "NonRenewingSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "18",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "A1B2C3D4-0004",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "每月自动续费，随时可取消",
+              "displayName" : "连续包月",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.petpal.premium.autorenew",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "PetPal连续包月",
+          "subscriptionGroupID" : "B2C3D4E5-F6A7-B8C9-D0E1-F2A3B4C5D6E7",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "68",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "A1B2C3D4-0005",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "年度会员，最划算的选择",
+              "displayName" : "年卡",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.petpal.premium.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "PetPal年卡",
+          "subscriptionGroupID" : "B2C3D4E5-F6A7-B8C9-D0E1-F2A3B4C5D6E7",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

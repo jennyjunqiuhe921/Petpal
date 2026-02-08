@@ -8,24 +8,46 @@
 import SwiftUI
 import Charts
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 struct HealthView: View {
     @State private var currentPetIndex = 0
     @State private var pets = Pet.mockData
     @State private var showTodoSplit = false
+    @State private var showMedicalRecords = false
+    @State private var showVaccineReminder = false
+    @State private var showWeightLog = false
+    @State private var showLabArchive = false
+
+    // 性格分析流程
+    @State private var showPersonalityImagePicker = false
+    @State private var personalityImage: UIImage?
+    @State private var isAnalyzingPersonality = false
+    @State private var personalityResult: PersonalityAnalysisResult?
+    @State private var showPersonalityReport = false
+    @State private var personalityError: String?
 
     private var currentPet: Pet {
         pets[currentPetIndex]
     }
 
     var body: some View {
-        ScrollView {
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
             VStack(spacing: 0) {
                 // Header
                 HeaderSection(pet: currentPet, togglePet: togglePet)
 
                 VStack(spacing: 24) {
                     // Quick Actions
-                    QuickActionsCard()
+                    QuickActionsCard(
+                        onMedicalRecords: { showMedicalRecords = true },
+                        onVaccineReminder: { showVaccineReminder = true },
+                        onWeightLog: { showWeightLog = true },
+                        onLabArchive: { showLabArchive = true }
+                    )
 
                     // AI Todo Split Button
                     Button {
@@ -79,6 +101,128 @@ struct HealthView: View {
                 pets[currentPetIndex].tasks.append(contentsOf: newTasks)
             }
         }
+        .sheet(isPresented: $showMedicalRecords) {
+            MedicalRecordsView(petName: currentPet.name)
+        }
+        .sheet(isPresented: $showVaccineReminder) {
+            VaccineReminderView(petName: currentPet.name)
+        }
+        .sheet(isPresented: $showWeightLog) {
+            WeightLogView(petName: currentPet.name, weightData: currentPet.weightData)
+        }
+        .sheet(isPresented: $showLabArchive) {
+            LabArchiveView(petName: currentPet.name)
+        }
+
+            // ─── 性格分析悬浮按钮 ────────────────────
+            Button {
+                showPersonalityImagePicker = true
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [.purple, .blue],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 56, height: 56)
+                        .shadow(color: Color.purple.opacity(0.4), radius: 10, x: 0, y: 4)
+
+                    Image(systemName: "brain.head.profile")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.white)
+                }
+            }
+            .padding(.bottom, 100)
+            .padding(.trailing, 24)
+        } // ← ZStack
+
+        // ─── 分析中遮层 ──────────────────────────
+        .overlay {
+            if isAnalyzingPersonality {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .overlay {
+                        VStack(spacing: 20) {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                                .tint(.white)
+                                .scaleEffect(1.5)
+
+                            Text("正在分析喵星人性格...")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                        }
+                        .padding(40)
+                        .background(Color.black.opacity(0.6))
+                        .cornerRadius(24)
+                    }
+            }
+        }
+
+        // ─── 性格分析弹窗 ────────────────────────
+        .sheet(isPresented: $showPersonalityImagePicker) {
+            ImagePicker(image: $personalityImage)
+        }
+        .sheet(isPresented: $showPersonalityReport) {
+            if let result = personalityResult {
+                PersonalityReportView(
+                    petName: currentPet.name,
+                    result: result,
+                    onSave: { showPersonalityReport = false },
+                    onRetry: {
+                        showPersonalityReport = false
+                        personalityImage = nil
+                        showPersonalityImagePicker = true
+                    }
+                )
+            }
+        }
+
+        // 图片选好后自动触发分析
+        .onChange(of: personalityImage) { _, newImage in
+            if newImage != nil {
+                Task { await analyzePersonality() }
+            }
+        }
+
+        // 分析失败时弹一条提示
+        .alert(
+            "分析失败",
+            isPresented: Binding(
+                get: { personalityError != nil },
+                set: { if !$0 { personalityError = nil } }
+            )
+        ) {
+            Button("确定") {}
+        } message: {
+            Text(personalityError ?? "未知错误")
+        }
+    }
+
+    // ─── 性格分析 ────────────────────────────────
+    private func analyzePersonality() async {
+        guard let image = personalityImage else { return }
+
+        isAnalyzingPersonality = true
+        personalityError = nil
+
+        do {
+            let result = try await PetMemoryService.shared.analyzePersonality(
+                image: image,
+                petId: currentPet.id.uuidString,
+                petName: currentPet.name
+            )
+
+            personalityResult = result
+            showPersonalityReport = true
+        } catch {
+            personalityError = error.localizedDescription
+        }
+
+        isAnalyzingPersonality = false
     }
 
     private func togglePet() {
@@ -164,13 +308,18 @@ struct HeaderSection: View {
 }
 
 struct QuickActionsCard: View {
+    let onMedicalRecords: () -> Void
+    let onVaccineReminder: () -> Void
+    let onWeightLog: () -> Void
+    let onLabArchive: () -> Void
+
     var body: some View {
         VStack(spacing: 16) {
             HStack(spacing: 12) {
-                ActionButton(icon: "doc.text.fill", label: "电子病历", color: .blue)
-                ActionButton(icon: "syringe.fill", label: "疫苗提醒", color: .green)
-                ActionButton(icon: "scalemass.fill", label: "体重记录", color: .orange)
-                ActionButton(icon: "flask.fill", label: "化验存档", color: .purple)
+                ActionButton(icon: "doc.text.fill", label: "电子病历", color: .blue, action: onMedicalRecords)
+                ActionButton(icon: "syringe.fill", label: "疫苗提醒", color: .green, action: onVaccineReminder)
+                ActionButton(icon: "scalemass.fill", label: "体重记录", color: .orange, action: onWeightLog)
+                ActionButton(icon: "flask.fill", label: "化验存档", color: .purple, action: onLabArchive)
             }
         }
         .padding(24)
@@ -184,9 +333,10 @@ struct ActionButton: View {
     let icon: String
     let label: String
     let color: Color
+    let action: () -> Void
 
     var body: some View {
-        Button {} label: {
+        Button(action: action) {
             VStack(spacing: 8) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
