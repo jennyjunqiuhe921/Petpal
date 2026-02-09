@@ -32,25 +32,18 @@ struct ProfileView: View {
     // 网页链接相关
     @State private var showPrivacyPolicy = false
     @State private var showSupport = false
+    @State private var showLanguagePicker = false
+    @ObservedObject private var lang = LanguageManager.shared
 
     var body: some View {
+        NavigationStack {
         ScrollView {
             VStack(spacing: 0) {
                 // Header Background
-                ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 40, style: .continuous)
-                        .fill(Color.orange)
-                        .frame(height: 180)
-                        .ignoresSafeArea(edges: .top)
-
-                    Button {} label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(.white.opacity(0.8))
-                            .padding(.top, 48)
-                            .padding(.trailing, 24)
-                    }
-                }
+                RoundedRectangle(cornerRadius: 40, style: .continuous)
+                    .fill(Color.orange)
+                    .frame(height: 180)
+                    .ignoresSafeArea(edges: .top)
 
                 // Profile Card
                 VStack(spacing: 0) {
@@ -94,13 +87,13 @@ struct ProfileView: View {
 
                     // Stats
                     HStack(spacing: 0) {
-                        StatItem(value: "\(PetManager.shared.pets.count)", label: "毛孩子")
+                        StatItem(value: "\(PetManager.shared.pets.count)", label: L("毛孩子", "Pets"))
                         Divider().frame(height: 40)
-                        StatItem(value: "0", label: "获赞")
+                        StatItem(value: "0", label: L("获赞", "Likes"))
                         Divider().frame(height: 40)
-                        StatItem(value: "0", label: "关注")
+                        StatItem(value: "0", label: L("关注", "Following"))
                         Divider().frame(height: 40)
-                        StatItem(value: "0", label: "粉丝")
+                        StatItem(value: "0", label: L("粉丝", "Followers"))
                     }
                     .padding(.top, -20)
                     .padding(.bottom, 24)
@@ -133,7 +126,7 @@ struct ProfileView: View {
                                     )
                                     .frame(width: 32)
 
-                                Text("会员中心")
+                                Text(L("会员中心", "Membership"))
                                     .font(.system(size: 15, weight: .medium))
                                     .foregroundColor(.primary)
 
@@ -150,7 +143,7 @@ struct ProfileView: View {
                                         )
                                         .clipShape(Capsule())
                                 } else {
-                                    Text("免费版")
+                                    Text(L("免费版", "Free"))
                                         .font(.system(size: 12))
                                         .foregroundColor(.secondary)
                                 }
@@ -172,7 +165,7 @@ struct ProfileView: View {
                         Button {
                             showPrivacyPolicy = true
                         } label: {
-                            MenuItemContent(icon: "hand.raised.fill", label: "隐私政策")
+                            MenuItemContent(icon: "hand.raised.fill", label: L("隐私政策", "Privacy Policy"))
                         }
                         Divider().padding(.leading, 64)
 
@@ -180,12 +173,16 @@ struct ProfileView: View {
                         Button {
                             showSupport = true
                         } label: {
-                            MenuItemContent(icon: "lifepreserver.fill", label: "技术支持")
+                            MenuItemContent(icon: "lifepreserver.fill", label: L("技术支持", "Support"))
                         }
                         Divider().padding(.leading, 64)
 
-                        // 语言设置（固定中文）
-                        MenuItem(icon: "globe", label: "语言设置", value: "中文")
+                        // 语言设置
+                        Button {
+                            showLanguagePicker = true
+                        } label: {
+                            MenuItemContent(icon: "globe", label: L("语言设置", "Language"), value: lang.language.displayName)
+                        }
                     }
                     .background(Color.white)
                     .cornerRadius(24)
@@ -193,7 +190,7 @@ struct ProfileView: View {
 
                     // 其他
                     VStack(spacing: 0) {
-                        MenuItem(icon: "info.circle.fill", label: "关于 Petpal", value: "v1.0.0")
+                        MenuItem(icon: "info.circle.fill", label: L("关于 Petpal", "About Petpal"), value: "v1.0.0")
                     }
                     .background(Color.white)
                     .cornerRadius(24)
@@ -211,7 +208,7 @@ struct ProfileView: View {
                                     .foregroundColor(.gray)
                                     .frame(width: 32)
 
-                                Text("Supabase 连接测试")
+                                Text(L("Supabase 连接测试", "Supabase Test"))
                                     .font(.system(size: 15, weight: .medium))
                                     .foregroundColor(.primary)
 
@@ -240,7 +237,7 @@ struct ProfileView: View {
                                     .progressViewStyle(CircularProgressViewStyle(tint: .red))
                                     .padding(.trailing, 8)
                             }
-                            Text(isLoggingOut ? "退出中..." : "退出登录")
+                            Text(isLoggingOut ? L("退出中...", "Signing out...") : L("退出登录", "Sign Out"))
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(.red)
                             Spacer()
@@ -263,7 +260,7 @@ struct ProfileView: View {
                                     .progressViewStyle(CircularProgressViewStyle(tint: .red))
                                     .padding(.trailing, 8)
                             }
-                            Text(isDeletingAccount ? "删除中..." : "删除账户")
+                            Text(isDeletingAccount ? L("删除中...", "Deleting...") : L("删除账户", "Delete Account"))
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(.red)
                             Spacer()
@@ -300,31 +297,32 @@ struct ProfileView: View {
             #endif
         }
         .confirmationDialog(
-            "确认退出登录？",
+            L("确认退出登录？", "Sign out?"),
             isPresented: $showLogoutConfirmation,
             titleVisibility: .visible
         ) {
-            Button("退出登录", role: .destructive) {
+            Button(L("退出登录", "Sign Out"), role: .destructive) {
                 performLogout()
             }
-            Button("取消", role: .cancel) {}
+            Button(L("取消", "Cancel"), role: .cancel) {}
         } message: {
-            Text("退出后需要重新登录才能使用")
+            Text(L("退出后需要重新登录才能使用", "You will need to sign in again to use the app"))
         }
         .confirmationDialog(
-            "确认删除账户？",
+            L("确认删除账户？", "Delete account?"),
             isPresented: $showDeleteAccountConfirmation,
             titleVisibility: .visible
         ) {
-            Button("永久删除账户", role: .destructive) {
+            Button(L("永久删除账户", "Delete permanently"), role: .destructive) {
                 performDeleteAccount()
             }
-            Button("取消", role: .cancel) {}
+            Button(L("取消", "Cancel"), role: .cancel) {}
         } message: {
-            Text("⚠️ 此操作不可撤销！\n删除账户后，您的所有数据（包括宠物信息、聊天记录等）将被永久删除。")
+            Text(L("⚠️ 此操作不可撤销！\n删除账户后，您的所有数据（包括宠物信息、聊天记录等）将被永久删除。",
+                    "⚠️ This cannot be undone!\nAll your data (pets, chats, etc.) will be permanently deleted."))
         }
-        .alert("删除账户失败", isPresented: .constant(deleteAccountError != nil)) {
-            Button("确定") {
+        .alert(L("删除账户失败", "Delete failed"), isPresented: .constant(deleteAccountError != nil)) {
+            Button(L("确定", "OK")) {
                 deleteAccountError = nil
             }
         } message: {
@@ -332,6 +330,20 @@ struct ProfileView: View {
                 Text(error)
             }
         }
+        .confirmationDialog(
+            L("选择语言", "Select Language"),
+            isPresented: $showLanguagePicker,
+            titleVisibility: .visible
+        ) {
+            ForEach(AppLanguage.allCases, id: \.rawValue) { language in
+                Button(language.displayName) {
+                    lang.language = language
+                }
+            }
+            Button(L("取消", "Cancel"), role: .cancel) {}
+        }
+        .navigationBarHidden(true)
+        } // NavigationStack
     }
 
     // MARK: - Computed Properties
@@ -339,14 +351,14 @@ struct ProfileView: View {
     /// 用户名（从邮箱提取）
     private var username: String {
         guard let email = authManager.currentUser?.email else {
-            return "未登录用户"
+            return L("未登录用户", "Guest")
         }
-        return email.components(separatedBy: "@").first ?? "用户"
+        return email.components(separatedBy: "@").first ?? L("用户", "User")
     }
 
     /// 用户邮箱
     private var userEmail: String {
-        authManager.currentUser?.email ?? "未登录"
+        authManager.currentUser?.email ?? L("未登录", "Not signed in")
     }
 
     // MARK: - Methods

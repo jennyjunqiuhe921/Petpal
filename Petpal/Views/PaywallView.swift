@@ -63,7 +63,7 @@ struct PaywallView: View {
                     endPoint: .bottom
                 )
             )
-            .navigationTitle("解锁更多")
+            .navigationTitle(L("解锁更多", "Unlock More"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -78,10 +78,10 @@ struct PaywallView: View {
                     }
                 }
             }
-            .alert("购买成功", isPresented: $showPurchaseSuccess) {
-                Button("太好了") { dismiss() }
+            .alert(L("购买成功", "Purchase Successful"), isPresented: $showPurchaseSuccess) {
+                Button(L("太好了", "Great!")) { dismiss() }
             } message: {
-                Text("已解锁，快去体验吧！")
+                Text(L("已解锁，快去体验吧！", "Unlocked! Go enjoy the features!"))
             }
             .onAppear {
                 // 默认选中连续包月
@@ -119,10 +119,10 @@ struct PaywallView: View {
                     )
             }
 
-            Text("PetPal 会员")
+            Text(L("PetPal 会员", "PetPal Premium"))
                 .font(.system(size: 24, weight: .bold))
 
-            Text("解锁无限聊天、读心术、艺术照等全部功能")
+            Text(L("解锁无限聊天、读心术、艺术照等全部功能", "Unlock unlimited chat, mind reading, art photos and more"))
                 .font(.system(size: 15))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -157,7 +157,7 @@ struct PaywallView: View {
 
     private var subscriptionSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("会员方案")
+            Text(L("会员方案", "Plans"))
                 .font(.system(size: 16, weight: .bold))
 
             VStack(spacing: 10) {
@@ -176,11 +176,11 @@ struct PaywallView: View {
 
             // 会员权益
             VStack(alignment: .leading, spacing: 8) {
-                benefitRow(icon: "bubble.left.and.bubble.right.fill", text: "无限 AI 聊天")
-                benefitRow(icon: "brain.head.profile", text: "无限读心术")
-                benefitRow(icon: "paintpalette.fill", text: "每日 3 张艺术照")
-                benefitRow(icon: "person.text.rectangle.fill", text: "无限性格分析")
-                benefitRow(icon: "sparkles", text: "优先体验新功能")
+                benefitRow(icon: "bubble.left.and.bubble.right.fill", text: L("无限 AI 聊天", "Unlimited AI Chat"))
+                benefitRow(icon: "brain.head.profile", text: L("无限读心术", "Unlimited Mind Reading"))
+                benefitRow(icon: "paintpalette.fill", text: L("每日 3 张艺术照", "3 Art Photos Daily"))
+                benefitRow(icon: "person.text.rectangle.fill", text: L("无限性格分析", "Unlimited Personality Analysis"))
+                benefitRow(icon: "sparkles", text: L("优先体验新功能", "Early Access to New Features"))
             }
             .padding(16)
             .background(Color.purple.opacity(0.04))
@@ -204,7 +204,7 @@ struct PaywallView: View {
 
     private var consumableSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("单次购买")
+            Text(L("单次购买", "One-time Purchase"))
                 .font(.system(size: 16, weight: .bold))
 
             HStack(spacing: 12) {
@@ -268,8 +268,8 @@ struct PaywallView: View {
     }
 
     private var purchaseButtonText: String {
-        guard let product = selectedProduct else { return "请选择方案" }
-        return "立即购买 \(product.displayPrice)"
+        guard let product = selectedProduct else { return L("请选择方案", "Select a plan") }
+        return "\(L("立即购买", "Buy Now")) \(product.displayPrice)"
     }
 
     // MARK: - Restore
@@ -283,7 +283,7 @@ struct PaywallView: View {
                 }
             }
         } label: {
-            Text("恢复购买")
+            Text(L("恢复购买", "Restore Purchases"))
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
         }
@@ -293,12 +293,12 @@ struct PaywallView: View {
 
     private var termsSection: some View {
         VStack(spacing: 4) {
-            Text("订阅将自动续期，可随时在系统设置中取消")
+            Text(L("订阅将自动续期，可随时在系统设置中取消", "Subscriptions renew automatically. Cancel anytime in Settings."))
                 .font(.system(size: 11))
                 .foregroundColor(.gray)
             HStack(spacing: 16) {
-                Link("使用条款", destination: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/terms.html")!)
-                Link("隐私政策", destination: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/privacy-policy.html")!)
+                Link(L("使用条款", "Terms of Use"), destination: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/terms.html")!)
+                Link(L("隐私政策", "Privacy Policy"), destination: URL(string: "https://jennyjunqiuhe921.github.io/petpal_support/privacy-policy.html")!)
             }
             .font(.system(size: 11))
             .foregroundColor(.gray)

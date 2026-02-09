@@ -88,11 +88,11 @@ struct PetHomeView: View {
                     Task { await analyzePersonality() }
                 }
             }
-            .alert("分析失败", isPresented: Binding(
+            .alert(L("分析失败", "Analysis Failed"), isPresented: Binding(
                 get: { personalityError != nil },
                 set: { if !$0 { personalityError = nil } }
             )) {
-                Button("确定") {}
+                Button(L("确定", "OK")) {}
             } message: {
                 Text(personalityError ?? "未知错误")
             }
@@ -118,7 +118,7 @@ struct PetHomeView: View {
                         .tint(.white)
                         .scaleEffect(1.5)
 
-                    Text("正在分析 \(selectedPet?.name ?? "宠物") 的性格...")
+                    Text(L("正在分析 \(selectedPet?.name ?? "宠物") 的性格...", "Analyzing \(selectedPet?.name ?? "pet")'s personality..."))
                         .font(.headline)
                         .foregroundColor(.white)
                 }
@@ -201,8 +201,8 @@ struct PetHomeView: View {
                 .font(.system(size: 28, weight: .bold))
 
             Text(petManager.pets.isEmpty
-                 ? "添加你的第一只宠物，开始读心之旅"
-                 : "今天想和谁聊聊？")
+                 ? L("添加你的第一只宠物，开始读心之旅", "Add your first pet to start the mind-reading journey")
+                 : L("今天想和谁聊聊？", "Who do you want to chat with today?"))
                 .font(.system(size: 16))
                 .foregroundColor(.secondary)
         }
@@ -213,11 +213,11 @@ struct PetHomeView: View {
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 12 {
-            return "早上好 ☀️"
+            return L("早上好 ☀️", "Good morning ☀️")
         } else if hour < 18 {
-            return "下午好 🌤"
+            return L("下午好 🌤", "Good afternoon 🌤")
         } else {
-            return "晚上好 🌙"
+            return L("晚上好 🌙", "Good evening 🌙")
         }
     }
 
@@ -226,7 +226,7 @@ struct PetHomeView: View {
     private var petListSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("我的宠物")
+                Text(L("我的宠物", "My Pets"))
                     .font(.headline)
 
                 Spacer()
@@ -236,7 +236,7 @@ struct PetHomeView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus.circle.fill")
-                        Text("添加")
+                        Text(L("添加", "Add"))
                     }
                     .font(.subheadline)
                     .foregroundColor(.orange)
@@ -253,12 +253,21 @@ struct PetHomeView: View {
                         ForEach(petManager.pets) { pet in
                             HomePetCard(
                                 pet: pet,
-                                isSelected: selectedPet?.id == pet.id
-                            ) {
-                                withAnimation(.spring(response: 0.3)) {
-                                    selectedPet = pet
+                                isSelected: selectedPet?.id == pet.id,
+                                onTap: {
+                                    withAnimation(.spring(response: 0.3)) {
+                                        selectedPet = pet
+                                    }
+                                },
+                                onDelete: {
+                                    withAnimation {
+                                        if selectedPet?.id == pet.id {
+                                            selectedPet = petManager.pets.first { $0.id != pet.id }
+                                        }
+                                        petManager.deletePet(pet)
+                                    }
                                 }
-                            }
+                            )
                         }
                     }
                 }
@@ -281,7 +290,7 @@ struct PetHomeView: View {
                         .foregroundColor(.orange)
                 }
 
-                Text("添加你的第一只宠物")
+                Text(L("添加你的第一只宠物", "Add your first pet"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
@@ -318,10 +327,10 @@ struct PetHomeView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("分析 \(selectedPet?.name ?? "宠物") 的性格")
+                    Text(L("分析 \(selectedPet?.name ?? "宠物") 的性格", "Analyze \(selectedPet?.name ?? "pet")'s personality"))
                         .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.primary)
-                    Text("上传照片，深度解读宠物内心世界")
+                    Text(L("上传照片，深度解读宠物内心世界", "Upload a photo to explore your pet's inner world"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }
@@ -375,10 +384,10 @@ struct PetHomeView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("魔法照相馆")
+                    Text(L("魔法照相馆", "Magic Photo Studio"))
                         .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.primary)
-                    Text("上传宠物照片，一键生成艺术画")
+                    Text(L("上传宠物照片，一键生成艺术画", "Upload a photo to create AI art"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }
@@ -414,8 +423,11 @@ struct HomePetCard: View {
     let pet: Pet
     let isSelected: Bool
     let onTap: () -> Void
+    let onDelete: () -> Void
 
     @State private var showChat = false
+    @State private var showDeleteConfirmation = false
+    @State private var showEditPet = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -460,7 +472,7 @@ struct HomePetCard: View {
                 HStack(spacing: 4) {
                     Image(systemName: "bubble.left.fill")
                         .font(.system(size: 11))
-                    Text("聊天")
+                    Text(L("聊天", "Chat"))
                         .font(.system(size: 12, weight: .medium))
                 }
                 .foregroundColor(.white)
@@ -482,6 +494,33 @@ struct HomePetCard: View {
         .background(isSelected ? Color.orange.opacity(0.05) : Color.white)
         .cornerRadius(20)
         .shadow(color: Color.black.opacity(isSelected ? 0.1 : 0.05), radius: 8, x: 0, y: 4)
+        .contextMenu {
+            Button {
+                showEditPet = true
+            } label: {
+                Label(L("编辑信息", "Edit Info"), systemImage: "pencil")
+            }
+            Button(role: .destructive) {
+                showDeleteConfirmation = true
+            } label: {
+                Label(L("删除宠物", "Delete Pet"), systemImage: "trash")
+            }
+        }
+        .sheet(isPresented: $showEditPet) {
+            AddPetView(editingPet: pet)
+        }
+        .confirmationDialog(
+            L("确认删除 \(pet.name)？", "Delete \(pet.name)?"),
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(L("删除", "Delete"), role: .destructive) {
+                onDelete()
+            }
+            Button(L("取消", "Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("删除后将无法恢复该宠物的信息", "This pet's information cannot be recovered after deletion"))
+        }
         .fullScreenCover(isPresented: $showChat) {
             PetMemoryChatView(pet: pet)
         }

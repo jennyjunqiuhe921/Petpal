@@ -52,6 +52,14 @@ struct LabArchiveView: View {
         case all = "全部"
         case normal = "正常"
         case abnormal = "异常"
+
+        var localizedName: String {
+            switch self {
+            case .all: return L("全部", "All")
+            case .normal: return L("正常", "Normal")
+            case .abnormal: return L("异常", "Abnormal")
+            }
+        }
     }
 
     private var filteredReports: [LabReport] {
@@ -85,13 +93,13 @@ struct LabArchiveView: View {
                 }
             }
             .background(Color.gray.opacity(0.1))
-            .navigationTitle("\(petName)的化验单")
+            .navigationTitle(L("\(petName)的化验单", "\(petName)'s Lab Reports"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         dismiss()
                     }
                 }
@@ -115,7 +123,7 @@ struct LabArchiveView: View {
                             selectedFilter = filter
                         }
                     } label: {
-                        Text(filter.rawValue)
+                        Text(filter.localizedName)
                             .font(.subheadline)
                             .fontWeight(selectedFilter == filter ? .semibold : .regular)
                             .padding(.horizontal, 16)
@@ -140,11 +148,11 @@ struct LabArchiveView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.gray.opacity(0.5))
 
-            Text("暂无化验记录")
+            Text(L("暂无化验记录", "No lab records yet"))
                 .font(.headline)
                 .foregroundColor(.secondary)
 
-            Text("点击右上角 + 添加化验单")
+            Text(L("点击右上角 + 添加化验单", "Tap + to add lab records"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
         }
@@ -179,7 +187,7 @@ struct LabReportCard: View {
                 HStack(spacing: 4) {
                     Image(systemName: report.isNormal ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                         .font(.caption)
-                    Text(report.isNormal ? "正常" : "异常")
+                    Text(report.isNormal ? L("正常", "Normal") : L("异常", "Abnormal"))
                         .font(.caption)
                 }
                 .foregroundColor(report.isNormal ? .green : .orange)
@@ -210,7 +218,7 @@ struct LabReportCard: View {
                     // View details
                 } label: {
                     HStack(spacing: 4) {
-                        Text("查看详情")
+                        Text(L("查看详情", "View Details"))
                             .font(.caption)
                         Image(systemName: "chevron.right")
                             .font(.caption2)

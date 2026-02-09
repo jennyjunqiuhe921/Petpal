@@ -66,7 +66,7 @@ struct MindReaderView: View {
                     analyzingOverlay
                 }
             }
-            .navigationTitle("读心术")
+            .navigationTitle(L("读心术", "Mind Reader"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -78,16 +78,16 @@ struct MindReaderView: View {
                     }
                 }
             }
-            .confirmationDialog("选择图片来源", isPresented: $showCameraActionSheet, titleVisibility: .visible) {
-                Button("拍照") {
+            .confirmationDialog(L("选择图片来源", "Choose Image Source"), isPresented: $showCameraActionSheet, titleVisibility: .visible) {
+                Button(L("拍照", "Camera")) {
                     imageSourceType = .camera
                     showImagePicker = true
                 }
-                Button("从相册选择") {
+                Button(L("从相册选择", "Photo Library")) {
                     imageSourceType = .photoLibrary
                     showImagePicker = true
                 }
-                Button("取消", role: .cancel) {}
+                Button(L("取消", "Cancel"), role: .cancel) {}
             }
             .sheet(isPresented: $showImagePicker) {
                 MindReaderImagePicker(sourceType: imageSourceType, selectedImage: $selectedImage)
@@ -116,8 +116,8 @@ struct MindReaderView: View {
             .sheet(isPresented: $showPaywall) {
                 PaywallView(feature: .mindReader)
             }
-            .alert("提示", isPresented: $showError) {
-                Button("确定", role: .cancel) {}
+            .alert(L("提示", "Notice"), isPresented: $showError) {
+                Button(L("确定", "OK"), role: .cancel) {}
             } message: {
                 Text(errorMessage)
             }
@@ -134,7 +134,7 @@ struct MindReaderView: View {
 
     private var petSelectorSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("选择宠物")
+            Text(L("选择宠物", "Select Pet"))
                 .font(.system(size: 14, weight: .medium))
                 .foregroundColor(.secondary)
 
@@ -194,10 +194,10 @@ struct MindReaderView: View {
 
             // 说明文字
             VStack(spacing: 8) {
-                Text("只需拍张照")
+                Text(L("只需拍张照", "Just take a photo"))
                     .font(.system(size: 24, weight: .bold))
 
-                Text("就能听见它的心里话")
+                Text(L("就能听见它的心里话", "to hear their inner voice"))
                     .font(.system(size: 16))
                     .foregroundColor(.secondary)
             }
@@ -210,7 +210,7 @@ struct MindReaderView: View {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 24))
 
-                    Text("开始读心")
+                    Text(L("开始读心", "Read Mind"))
                         .font(.system(size: 18, weight: .bold))
                 }
                 .foregroundColor(.white)
@@ -237,14 +237,14 @@ struct MindReaderView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.gray.opacity(0.3))
 
-            Text("请先添加你的宠物")
+            Text(L("请先添加你的宠物", "Please add your pet first"))
                 .font(.system(size: 18, weight: .medium))
                 .foregroundColor(.secondary)
 
             NavigationLink {
                 AddPetView()
             } label: {
-                Text("添加宠物")
+                Text(L("添加宠物", "Add Pet"))
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 32)
@@ -277,12 +277,12 @@ struct MindReaderView: View {
 
     private var analyzingText: String {
         switch selectedPet?.speciesName {
-        case "猫":   return "正在翻译喵星语..."
-        case "狗":   return "正在连接汪星信号..."
-        case "鸟":   return "正在接收鸟语信号..."
-        case "鱼":   return "正在翻译鱼语..."
-        case "兔子": return "正在连接兔星信号..."
-        default:     return "正在分析宠物语言..."
+        case "猫":   return L("正在翻译喵星语...", "Translating cat language...")
+        case "狗":   return L("正在连接汪星信号...", "Connecting to dog signals...")
+        case "鸟":   return L("正在接收鸟语信号...", "Receiving bird signals...")
+        case "鱼":   return L("正在翻译鱼语...", "Translating fish language...")
+        case "兔子": return L("正在连接兔星信号...", "Connecting to bunny signals...")
+        default:     return L("正在分析宠物语言...", "Analyzing pet language...")
         }
     }
 
@@ -290,7 +290,7 @@ struct MindReaderView: View {
 
     private func analyzeImage(_ image: UIImage) {
         guard let pet = selectedPet else {
-            errorMessage = "请先选择一个宠物"
+            errorMessage = L("请先选择一个宠物", "Please select a pet first")
             showError = true
             return
         }
@@ -399,7 +399,7 @@ struct AddPetCard: View {
                         .foregroundColor(.gray)
                 }
 
-                Text("添加")
+                Text(L("添加", "Add"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
             }

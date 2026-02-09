@@ -162,7 +162,7 @@ struct BrandSplashView: View {
             .frame(width: 280)
 
             // 标语文字
-            Text("宠物读心术")
+            Text(L("宠物读心术", "Pet Mind Reader"))
                 .font(.system(size: 26, weight: .semibold, design: .rounded))
                 .foregroundColor(.white)
                 .opacity(textOpacity)

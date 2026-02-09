@@ -23,9 +23,9 @@ enum PetArtError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL:            return "无效的 API 地址"
-        case .imageProcessingFailed: return "图片处理失败"
-        case .decodingFailed:        return "响应数据解析失败"
+        case .invalidURL:            return L("无效的 API 地址", "Invalid API URL")
+        case .imageProcessingFailed: return L("图片处理失败", "Image processing failed")
+        case .decodingFailed:        return L("响应数据解析失败", "Response decoding failed")
         }
     }
 }
@@ -59,28 +59,28 @@ struct PetArtView: View {
     private let quoteTimer = Timer.publish(every: 6, on: .main, in: .common).autoconnect()
 
     static let petQuotes: [String] = [
-        "嗯~ 正在变漂亮中…",
-        "等等我哦~ 正在施加魔法~",
-        "吹吹毛，马上就好~ 🌸",
-        "哎~ 画家正在努力工作~",
-        "这个风格好酷~ 再等一会儿~",
-        "咕噜咕噜~ 魔法粉末正在发挥作用~",
-        "伸个懒腰~ 马上变成艺术品了~",
-        "嘶~ 看起来效果不错哦~",
-        "偷偷看一眼… 还没好呢~",
-        "哼哼~ 画家画得好仔细~",
+        L("嗯~ 正在变漂亮中…", "Hmm~ Getting prettier..."),
+        L("等等我哦~ 正在施加魔法~", "Wait for me~ Casting magic~"),
+        L("吹吹毛，马上就好~ 🌸", "Grooming fur, almost done~ 🌸"),
+        L("哎~ 画家正在努力工作~", "Sigh~ Artist working hard~"),
+        L("这个风格好酷~ 再等一会儿~", "This style is cool~ Wait a bit~"),
+        L("咕噜咕噜~ 魔法粉末正在发挥作用~", "Gurgle~ Magic powder is working~"),
+        L("伸个懒腰~ 马上变成艺术品了~", "Stretching~ Becoming art soon~"),
+        L("嘶~ 看起来效果不错哦~", "Hiss~ Looks good~"),
+        L("偷偷看一眼… 还没好呢~", "Peeking... Not ready yet~"),
+        L("哼哼~ 画家画得好仔细~", "Hmph~ Artist is so detailed~"),
     ]
 
     // --- 风格列表（与 Edge Function STYLE_MAP key 一致） ---
     static let styles: [(key: String, name: String, emoji: String)] = [
         ("pixar",        "Pixar 3D", "🎬"),
-        ("sketch",       "铅笔素描",  "✏️"),
-        ("cyberpunk",    "赛博朋克",  "🤖"),
-        ("watercolor",   "水彩画",   "🎨"),
-        ("vintage",      "复古照片",  "📷"),
-        ("anime",        "动漫风",   "🌸"),
-        ("oil_painting", "油画",     "🖼️"),
-        ("cartoon",      "漫画风",   "💬"),
+        ("sketch",       L("铅笔素描", "Pencil Sketch"),  "✏️"),
+        ("cyberpunk",    L("赛博朋克", "Cyberpunk"),  "🤖"),
+        ("watercolor",   L("水彩画", "Watercolor"),   "🎨"),
+        ("vintage",      L("复古照片", "Vintage"),  "📷"),
+        ("anime",        L("动漫风", "Anime"),   "🌸"),
+        ("oil_painting", L("油画", "Oil Painting"),     "🖼️"),
+        ("cartoon",      L("漫画风", "Comic"),   "💬"),
     ]
 
     // MARK: - Body
@@ -110,13 +110,13 @@ struct PetArtView: View {
                     quoteIndex = (quoteIndex + 1) % PetArtView.petQuotes.count
                 }
             }
-            .navigationTitle("魔法照相馆")
+            .navigationTitle(L("魔法照相馆", "Magic Photo Studio"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭", "Close")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showPaywall) {
@@ -129,7 +129,7 @@ struct PetArtView: View {
 
     private var imageSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("📸 宠物照片")
+            Text(L("📸 宠物照片", "📸 Pet Photo"))
                 .font(.system(size: 16, weight: .bold))
 
             PhotosPicker(selection: $selectedItem, matching: .images) {
@@ -144,7 +144,7 @@ struct PetArtView: View {
 
                             HStack(spacing: 4) {
                                 Image(systemName: "photo.fill")
-                                Text("更换")
+                                Text(L("更换", "Change"))
                             }
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(.white)
@@ -159,7 +159,7 @@ struct PetArtView: View {
                             Image(systemName: "photo.on.rectangle.person.fill")
                                 .font(.system(size: 40))
                                 .foregroundColor(.purple.opacity(0.5))
-                            Text("点击上传宠物照片")
+                            Text(L("点击上传宠物照片", "Tap to upload pet photo"))
                                 .font(.system(size: 15))
                                 .foregroundColor(.purple.opacity(0.7))
                         }
@@ -193,7 +193,7 @@ struct PetArtView: View {
 
     private var styleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("🎨 选择风格")
+            Text(L("🎨 选择风格", "🎨 Choose Style"))
                 .font(.system(size: 16, weight: .bold))
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
@@ -247,7 +247,7 @@ struct PetArtView: View {
                     Image(systemName: "sparkles")
                         .font(.system(size: 18))
                 }
-                Text(isGenerating ? PetArtView.petQuotes[quoteIndex] : "✨ 生成艺术照")
+                Text(isGenerating ? PetArtView.petQuotes[quoteIndex] : L("✨ 生成艺术照", "✨ Generate Art Photo"))
                     .font(.system(size: 17, weight: .bold))
                     .transition(.opacity)
                     .id(isGenerating ? quoteIndex : -1)
@@ -301,7 +301,7 @@ struct PetArtView: View {
 
     private func resultSection(_ url: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("🎬 生成结果")
+            Text(L("🎬 生成结果", "🎬 Result"))
                 .font(.system(size: 16, weight: .bold))
 
             AsyncImage(url: URL(string: url)) { phase in
@@ -351,7 +351,7 @@ struct PetArtView: View {
                         Image(systemName: "arrow.down.circle.fill")
                             .font(.system(size: 16))
                     }
-                    Text(showDownloadSuccess ? "已保存到相册" : (isDownloading ? "下载中..." : "保存到相册"))
+                    Text(showDownloadSuccess ? L("已保存到相册", "Saved to Photos") : (isDownloading ? L("下载中...", "Downloading...") : L("保存到相册", "Save to Photos")))
                         .font(.system(size: 15, weight: .semibold))
                 }
                 .foregroundColor(.white)
@@ -426,13 +426,13 @@ struct PetArtView: View {
                     await clientPoll(taskId: taskId)
                 } else {
                     await MainActor.run {
-                        errorMessage = result["error"] as? String ?? "生成失败"
+                        errorMessage = result["error"] as? String ?? L("生成失败", "Generation failed")
                         isGenerating = false
                     }
                 }
             } else {
                 await MainActor.run {
-                    errorMessage = result["error"] as? String ?? "未知错误"
+                    errorMessage = result["error"] as? String ?? L("未知错误", "Unknown error")
                     isGenerating = false
                 }
             }
@@ -465,7 +465,7 @@ struct PetArtView: View {
                 let status = result["status"] as? String ?? ""
                 if status == "FAILED" || status == "TIMEOUT" {
                     await MainActor.run {
-                        errorMessage = result["error"] as? String ?? "生成失败"
+                        errorMessage = result["error"] as? String ?? L("生成失败", "Generation failed")
                         isGenerating = false
                     }
                     return
@@ -473,7 +473,7 @@ struct PetArtView: View {
                 // PENDING / RUNNING → continue
             } catch {
                 await MainActor.run {
-                    errorMessage = "轮询失败: \(error.localizedDescription)"
+                    errorMessage = L("轮询失败: \(error.localizedDescription)", "Polling failed: \(error.localizedDescription)")
                     isGenerating = false
                 }
                 return
@@ -481,7 +481,7 @@ struct PetArtView: View {
         }
 
         await MainActor.run {
-            errorMessage = "图片生成超时（3分钟），请重新尝试"
+            errorMessage = L("图片生成超时（3分钟），请重新尝试", "Image generation timeout (3 minutes), please try again")
             isGenerating = false
         }
     }
@@ -516,7 +516,7 @@ struct PetArtView: View {
     private func downloadImage(from urlString: String) async {
         guard let url = URL(string: urlString) else {
             await MainActor.run {
-                errorMessage = "无效的图片地址"
+                errorMessage = L("无效的图片地址", "Invalid image URL")
             }
             return
         }
@@ -551,7 +551,7 @@ struct PetArtView: View {
         } catch {
             await MainActor.run {
                 isDownloading = false
-                errorMessage = "下载失败: \(error.localizedDescription)"
+                errorMessage = L("下载失败: \(error.localizedDescription)", "Download failed: \(error.localizedDescription)")
             }
         }
     }

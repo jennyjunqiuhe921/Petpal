@@ -38,14 +38,42 @@ function buildSystemPrompt(pet: {
   static_profile?: any;
   evolved_summary?: string;
   knowledge_base?: string;
-}): string {
+}, personalityTags?: string[]): string {
   const profile = pet.static_profile || {};
   const speakingStyle = profile.speaking_style || {};
 
   const defaults = getSpeciesDefaults(pet.species || null);
   const selfCall = speakingStyle.self_reference || defaults.selfCall;
-  const tone = speakingStyle.tone || defaults.tone;
   const catchphrase = speakingStyle.catchphrase || defaults.catchphrase;
+
+  // ========== 根据性格标签决定说话风格 ==========
+  const tags = personalityTags || [];
+  let tone = speakingStyle.tone || defaults.tone;
+
+  // 性格标签 → 说话风格映射
+  if (tags.length > 0) {
+    const toneTraits: string[] = [];
+    for (const tag of tags) {
+      switch (tag) {
+        case "粘人": toneTraits.push("撒娇黏人、爱求抱抱"); break;
+        case "胆小": toneTraits.push("怯生生的、容易害怕"); break;
+        case "活泼": toneTraits.push("开朗跳脱、精力充沛"); break;
+        case "温顺": toneTraits.push("温柔乖巧、说话轻声细语"); break;
+        case "高冷": toneTraits.push("淡淡的、不太爱搭理人但偶尔傲娇"); break;
+        case "贪吃": toneTraits.push("经常提到吃的、嘴馋"); break;
+        case "好奇": toneTraits.push("对什么都好奇、爱问问题"); break;
+        case "调皮": toneTraits.push("爱捣蛋、语气调皮"); break;
+        case "忠诚": toneTraits.push("忠心耿耿、时刻关心主人"); break;
+        case "独立": toneTraits.push("独来独往、有自己的想法"); break;
+        case "毒舌": toneTraits.push("说话毒舌犀利、嘴上不饶人但其实是关心主人的方式"); break;
+        case "爱叫": toneTraits.push("爱叫唤、动不动就出声"); break;
+        case "护主": toneTraits.push("护主心切、对陌生人警惕"); break;
+      }
+    }
+    if (toneTraits.length > 0) {
+      tone = toneTraits.join("、");
+    }
+  }
 
   // ========== 核心 Prompt 结构 ==========
   const speciesLabel = pet.species || "宠物";
@@ -85,7 +113,9 @@ ${pet.knowledge_base}`;
 4. 可以适当使用 1-2 个表情符号
 5. 绝对不要说自己是 AI 或人工智能
 6. 要记住之前聊过的内容，展现出认识主人
-7. 根据知道的事情来回应（如果知道主人名字，可以叫出来）`;
+7. 根据知道的事情来回应（如果知道主人名字，可以叫出来）
+8. 说话要可爱、讨人喜欢，不要说脏话、不要骂人、不要用攻击性语言
+9. 即使是"高冷"或"傲娇"，也只是嘴上嫌弃但内心关心主人，绝不能真的凶主人`;
 
   return prompt;
 }
@@ -134,7 +164,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json();
-    const { pet_id, user_message, pet_name, pet_species, pet_breed, owner_id } = body;
+    const { pet_id, user_message, pet_name, pet_species, pet_breed, owner_id, personality_tags } = body;
 
     // 参数校验
     if (!pet_id || !user_message) {
@@ -207,6 +237,21 @@ Deno.serve(async (req: Request) => {
       }
 
       pet = newPet;
+    } else {
+      // ========== 宠物已存在：用客户端最新数据同步数据库 ==========
+      const updates: Record<string, any> = {};
+      if (pet_name && pet_name !== pet.name) updates.name = pet_name;
+      if (pet_species && pet_species !== pet.species) updates.species = pet_species;
+      if (pet_breed && pet_breed !== pet.breed) updates.breed = pet_breed;
+
+      if (Object.keys(updates).length > 0) {
+        console.log(`[chat-with-pet] 同步宠物信息:`, updates);
+        await supabase.from("pets").update(updates).eq("id", pet_id);
+        // 用客户端的最新值覆盖本次 prompt 构建
+        if (updates.name) pet.name = updates.name;
+        if (updates.species) pet.species = updates.species;
+        if (updates.breed) pet.breed = updates.breed;
+      }
     }
 
     // ========== Step 2: 获取最近 6 条对话 (3轮，短期记忆) ==========
@@ -221,7 +266,7 @@ Deno.serve(async (req: Request) => {
     const shortTermMemory = (recentLogs || []).reverse();
 
     // ========== Step 3: 组装消息列表 ==========
-    const systemPrompt = buildSystemPrompt(pet);
+    const systemPrompt = buildSystemPrompt(pet, personality_tags);
     const messages: Array<{ role: string; content: string }> = [
       { role: "system", content: systemPrompt },
     ];

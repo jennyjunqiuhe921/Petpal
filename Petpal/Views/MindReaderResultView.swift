@@ -33,10 +33,12 @@ struct MindReaderResultView: View {
                     // 大图区
                     imageSection
 
-                    // 气泡区
-                    thoughtBubbleSection
+                    // 气泡区（可滚动）
+                    ScrollView(.vertical, showsIndicators: false) {
+                        thoughtBubbleSection
+                    }
 
-                    Spacer()
+                    Spacer(minLength: 8)
 
                     // 操作区
                     actionButtonsSection
@@ -105,7 +107,7 @@ struct MindReaderResultView: View {
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(.white)
 
-                    Text("的内心戏")
+                    Text(L("的内心戏", "'s Inner Thoughts"))
                         .font(.system(size: 12))
                         .foregroundColor(.white.opacity(0.7))
                 }
@@ -151,7 +153,7 @@ struct MindReaderResultView: View {
                 // 生成分享卡片
                 MindReaderActionButton(
                     icon: "square.and.arrow.up",
-                    title: "分享卡片",
+                    title: L("分享卡片", "Share"),
                     color: .orange
                 ) {
                     generateShareCard()
@@ -160,7 +162,7 @@ struct MindReaderResultView: View {
                 // 和它聊聊
                 MindReaderActionButton(
                     icon: "bubble.left.and.bubble.right.fill",
-                    title: "和它聊聊",
+                    title: L("和它聊聊", "Chat"),
                     color: .pink
                 ) {
                     showChat = true
@@ -169,7 +171,7 @@ struct MindReaderResultView: View {
                 // 再拍一张
                 MindReaderActionButton(
                     icon: "camera.fill",
-                    title: "再拍一张",
+                    title: L("再拍一张", "Take Another"),
                     color: .blue
                 ) {
                     onRetake()

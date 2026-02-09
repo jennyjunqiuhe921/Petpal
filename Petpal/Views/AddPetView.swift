@@ -11,6 +11,10 @@ struct AddPetView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var petManager = PetManager.shared
 
+    /// 编辑模式：传入已有宠物
+    var editingPet: Pet? = nil
+    private var isEditing: Bool { editingPet != nil }
+
     // 表单状态
     @State private var name = ""
     @State private var petType: PetType = .dog
@@ -52,22 +56,36 @@ struct AddPetView: View {
                 .padding()
             }
             .background(Color.gray.opacity(0.05))
-            .navigationTitle("添加宠物")
+            .navigationTitle(isEditing ? L("编辑宠物", "Edit Pet") : L("添加宠物", "Add Pet"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(L("取消", "Cancel")) {
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L("保存", "Save")) {
                         savePet()
                     }
                     .disabled(name.isEmpty || breed.isEmpty)
                     .fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                if let pet = editingPet {
+                    name = pet.name
+                    petType = pet.petType
+                    breed = pet.breed
+                    weight = pet.weight > 0 ? String(pet.weight) : ""
+                    gender = pet.gender
+                    isNeutered = pet.isNeutered
+                    selectedTags = Set(pet.personalityTags)
+                    if let idx = avatarOptions.firstIndex(where: { $0.0 == pet.avatarName }) {
+                        selectedAvatarIndex = idx
+                    }
                 }
             }
         }
@@ -76,7 +94,7 @@ struct AddPetView: View {
     // MARK: - 头像选择
     private var avatarSection: some View {
         VStack(spacing: 16) {
-            Text("选择头像")
+            Text(L("选择头像", "Choose Avatar"))
                 .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -125,13 +143,13 @@ struct AddPetView: View {
     // MARK: - 基本信息
     private var basicInfoSection: some View {
         VStack(spacing: 16) {
-            Text("基本信息")
+            Text(L("基本信息", "Basic Info"))
                 .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             // 宠物类型
             VStack(alignment: .leading, spacing: 8) {
-                Text("宠物类型")
+                Text(L("宠物类型", "Pet Type"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
 
@@ -162,11 +180,11 @@ struct AddPetView: View {
 
             // 昵称
             VStack(alignment: .leading, spacing: 8) {
-                Text("昵称")
+                Text(L("昵称", "Name"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
 
-                TextField("给宠物起个名字", text: $name)
+                TextField(L("给宠物起个名字", "Give your pet a name"), text: $name)
                     .padding()
                     .background(Color.gray.opacity(0.05))
                     .cornerRadius(12)
@@ -174,11 +192,11 @@ struct AddPetView: View {
 
             // 品种
             VStack(alignment: .leading, spacing: 8) {
-                Text("品种")
+                Text(L("品种", "Breed"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
 
-                TextField("如：金毛、英短蓝白", text: $breed)
+                TextField(L("如：金毛、英短蓝白", "e.g. Golden Retriever"), text: $breed)
                     .padding()
                     .background(Color.gray.opacity(0.05))
                     .cornerRadius(12)
@@ -186,7 +204,7 @@ struct AddPetView: View {
 
             // 体重
             VStack(alignment: .leading, spacing: 8) {
-                Text("体重 (kg)")
+                Text(L("体重 (kg)", "Weight (kg)"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
 
@@ -210,7 +228,7 @@ struct AddPetView: View {
         VStack(spacing: 16) {
             // 性别选择
             VStack(alignment: .leading, spacing: 12) {
-                Text("性别")
+                Text(L("性别", "Gender"))
                     .font(.headline)
 
                 HStack(spacing: 16) {
@@ -248,7 +266,7 @@ struct AddPetView: View {
                 HStack {
                     Image(systemName: "cross.case.fill")
                         .foregroundColor(.orange)
-                    Text("已绝育")
+                    Text(L("已绝育", "Neutered"))
                         .font(.subheadline)
                 }
             }
@@ -264,12 +282,12 @@ struct AddPetView: View {
     private var personalitySection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("性格标签")
+                Text(L("性格标签", "Personality Tags"))
                     .font(.headline)
 
                 Spacer()
 
-                Text("已选 \(selectedTags.count) 个")
+                Text(L("已选 \(selectedTags.count) 个", "Selected \(selectedTags.count)"))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -306,18 +324,31 @@ struct AddPetView: View {
 
     // MARK: - 保存宠物
     private func savePet() {
-        let pet = Pet(
-            name: name,
-            petType: petType,
-            breed: breed,
-            avatarName: avatarOptions[selectedAvatarIndex].0,
-            weight: Double(weight) ?? 0,
-            gender: gender,
-            isNeutered: isNeutered,
-            personalityTags: Array(selectedTags)
-        )
-
-        petManager.addPet(pet)
+        if var existing = editingPet {
+            // 编辑模式：更新已有宠物
+            existing.name = name
+            existing.petType = petType
+            existing.breed = breed
+            existing.avatarName = avatarOptions[selectedAvatarIndex].0
+            existing.weight = Double(weight) ?? 0
+            existing.gender = gender
+            existing.isNeutered = isNeutered
+            existing.personalityTags = Array(selectedTags)
+            petManager.updatePet(existing)
+        } else {
+            // 新增模式
+            let pet = Pet(
+                name: name,
+                petType: petType,
+                breed: breed,
+                avatarName: avatarOptions[selectedAvatarIndex].0,
+                weight: Double(weight) ?? 0,
+                gender: gender,
+                isNeutered: isNeutered,
+                personalityTags: Array(selectedTags)
+            )
+            petManager.addPet(pet)
+        }
         dismiss()
     }
 }

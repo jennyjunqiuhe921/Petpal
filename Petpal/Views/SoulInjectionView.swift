@@ -56,7 +56,7 @@ struct SoulInjectionView: View {
                     endPoint: .bottomTrailing
                 )
             )
-            .navigationTitle("灵魂注入")
+            .navigationTitle(L("灵魂注入", "Soul Injection"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -97,10 +97,10 @@ struct SoulInjectionView: View {
                     )
                 )
 
-            Text("为 \(pet.name) 注入灵魂")
+            Text(L("为 \(pet.name) 注入灵魂", "Soul Injection for \(pet.name)"))
                 .font(.title2.bold())
 
-            Text("上传一张清晰的照片，AI 将分析 \(pet.name) 的性格特质")
+            Text(L("上传一张清晰的照片，AI 将分析 \(pet.name) 的性格特质", "Upload a clear photo, AI will analyze \(pet.name)'s personality"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -125,7 +125,7 @@ struct SoulInjectionView: View {
                 } label: {
                     HStack {
                         Image(systemName: "arrow.clockwise")
-                        Text("重新选择")
+                        Text(L("重新选择", "Choose Again"))
                     }
                     .font(.subheadline)
                     .foregroundColor(.blue)
@@ -139,10 +139,10 @@ struct SoulInjectionView: View {
                             .font(.system(size: 50))
                             .foregroundColor(.gray)
 
-                        Text("选择 \(pet.name) 的照片")
+                        Text(L("选择 \(pet.name) 的照片", "Choose \(pet.name)'s Photo"))
                             .font(.headline)
 
-                        Text("建议使用五官清晰的正面照片")
+                        Text(L("建议使用五官清晰的正面照片", "Use a clear front-facing photo"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -169,7 +169,7 @@ struct SoulInjectionView: View {
                     ProgressView()
                         .tint(.white)
                 }
-                Text(isAnalyzing ? "AI 分析中..." : "开始分析性格")
+                Text(isAnalyzing ? L("AI 分析中...", "AI Analyzing...") : L("开始分析性格", "Start Analysis"))
             }
             .font(.headline)
             .foregroundColor(.white)
@@ -206,7 +206,7 @@ struct SoulInjectionView: View {
             Divider()
                 .padding(.vertical)
 
-            Text("已有性格档案")
+            Text(L("已有性格档案", "Profile Available"))
                 .font(.headline)
                 .foregroundColor(.secondary)
 
@@ -219,7 +219,7 @@ struct SoulInjectionView: View {
                         personality: personality,
                         speakingStyle: style,
                         catchphrase: catchphrase,
-                        vibeDescription: "这是 \(pet.name) 的已保存档案",
+                        vibeDescription: L("这是 \(pet.name) 的已保存档案", "This is \(pet.name)'s saved profile"),
                         traits: PersonalityTraits(
                             attack: 3,
                             foodie: 4,
@@ -233,7 +233,7 @@ struct SoulInjectionView: View {
             } label: {
                 HStack {
                     Image(systemName: "doc.text.fill")
-                    Text("查看性格档案")
+                    Text(L("查看性格档案", "View Profile"))
                 }
                 .font(.subheadline)
                 .foregroundColor(.purple)
@@ -270,7 +270,7 @@ struct SoulInjectionView: View {
             showReport = true
 
         } catch {
-            errorMessage = "性格分析失败：\(error.localizedDescription)"
+            errorMessage = L("性格分析失败：\(error.localizedDescription)", "Personality analysis failed: \(error.localizedDescription)")
         }
 
         isAnalyzing = false

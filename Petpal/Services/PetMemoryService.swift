@@ -198,13 +198,16 @@ class PetMemoryService {
 
         let ownerId = await MainActor.run { AuthManager.shared.currentUserID ?? "" }
 
+        let tagNames = await MainActor.run { pet.personalityTags.map { $0.name } }
+
         var body: [String: Any] = [
             "pet_id": pet.id.uuidString,
             "user_message": message,
             "pet_name": pet.name,
             "pet_species": pet.speciesName,
             "pet_breed": pet.breed,
-            "owner_id": ownerId
+            "owner_id": ownerId,
+            "personality_tags": tagNames
         ]
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

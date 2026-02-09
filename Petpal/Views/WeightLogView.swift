@@ -50,13 +50,13 @@ struct WeightLogView: View {
                 .padding()
             }
             .background(Color.gray.opacity(0.1))
-            .navigationTitle("\(petName)的体重")
+            .navigationTitle(L("\(petName)的体重", "\(petName)'s Weight"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         dismiss()
                     }
                 }
@@ -76,7 +76,7 @@ struct WeightLogView: View {
 
     private var currentWeightCard: some View {
         VStack(spacing: 8) {
-            Text("当前体重")
+            Text(L("当前体重", "Current Weight"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
@@ -117,21 +117,21 @@ struct WeightLogView: View {
     private var statsSection: some View {
         HStack(spacing: 12) {
             StatCard(
-                title: "最高",
+                title: L("最高", "Max"),
                 value: String(format: "%.1f", weightData.map(\.weight).max() ?? 0),
                 unit: "kg",
                 color: .red
             )
 
             StatCard(
-                title: "最低",
+                title: L("最低", "Min"),
                 value: String(format: "%.1f", weightData.map(\.weight).min() ?? 0),
                 unit: "kg",
                 color: .green
             )
 
             StatCard(
-                title: "平均",
+                title: L("平均", "Average"),
                 value: String(format: "%.1f", averageWeight),
                 unit: "kg",
                 color: .blue
@@ -141,26 +141,26 @@ struct WeightLogView: View {
 
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("体重趋势")
+            Text(L("体重趋势", "Weight Trend"))
                 .font(.headline)
 
             Chart(weightData) { entry in
                 LineMark(
-                    x: .value("月份", entry.month),
-                    y: .value("体重", entry.weight)
+                    x: .value(L("月份", "Month"), entry.month),
+                    y: .value(L("体重", "Weight"), entry.weight)
                 )
                 .foregroundStyle(Color.orange)
                 .interpolationMethod(.catmullRom)
 
                 PointMark(
-                    x: .value("月份", entry.month),
-                    y: .value("体重", entry.weight)
+                    x: .value(L("月份", "Month"), entry.month),
+                    y: .value(L("体重", "Weight"), entry.weight)
                 )
                 .foregroundStyle(Color.orange)
 
                 AreaMark(
-                    x: .value("月份", entry.month),
-                    y: .value("体重", entry.weight)
+                    x: .value(L("月份", "Month"), entry.month),
+                    y: .value(L("体重", "Weight"), entry.weight)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -182,7 +182,7 @@ struct WeightLogView: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("历史记录")
+            Text(L("历史记录", "History"))
                 .font(.headline)
 
             ForEach(weightData.reversed()) { entry in
@@ -214,7 +214,7 @@ struct WeightLogView: View {
     private var addWeightSheet: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Text("记录体重")
+                Text(L("记录体重", "Log Weight"))
                     .font(.headline)
 
                 HStack(alignment: .lastTextBaseline) {
@@ -241,7 +241,7 @@ struct WeightLogView: View {
                     // Save weight
                     showAddWeight = false
                 } label: {
-                    Text("保存")
+                    Text(L("保存", "Save"))
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -253,7 +253,7 @@ struct WeightLogView: View {
             .padding()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(L("取消", "Cancel")) {
                         showAddWeight = false
                     }
                 }

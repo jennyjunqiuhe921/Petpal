@@ -56,7 +56,7 @@ struct SplashView: View {
                     )
 
                 // 副标题
-                Text("爱宠生活小助手")
+                Text(L("爱宠生活小助手", "Your Pet Companion"))
                     .font(.system(size: 18, weight: .medium))
                     .foregroundColor(.secondary)
                     .opacity(isAnimating ? 0.7 : 1.0)

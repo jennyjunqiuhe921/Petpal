@@ -32,7 +32,7 @@ struct SubscriptionManagementView: View {
             .padding(.bottom, 40)
         }
         .background(Color(white: 0.96))
-        .navigationTitle("会员中心")
+        .navigationTitle(L("会员中心", "Membership"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -62,7 +62,7 @@ struct SubscriptionManagementView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(storeManager.isPremium ? "PetPal 会员" : "免费用户")
+                    Text(storeManager.isPremium ? L("PetPal 会员", "PetPal Premium") : L("免费用户", "Free User"))
                         .font(.system(size: 18, weight: .bold))
 
                     if storeManager.isPremium {
@@ -72,12 +72,12 @@ struct SubscriptionManagementView: View {
                                 .foregroundColor(.secondary)
                         }
                         if let date = storeManager.expirationDate {
-                            Text("有效期至 \(date.formatted(date: .abbreviated, time: .omitted))")
+                            Text("\(L("有效期至", "Expires")) \(date.formatted(date: .abbreviated, time: .omitted))")
                                 .font(.system(size: 13))
                                 .foregroundColor(.orange)
                         }
                     } else {
-                        Text("升级解锁全部功能")
+                        Text(L("升级解锁全部功能", "Upgrade to unlock all features"))
                             .font(.system(size: 14))
                             .foregroundColor(.secondary)
                     }
@@ -91,7 +91,7 @@ struct SubscriptionManagementView: View {
                 Button {
                     showPaywall = true
                 } label: {
-                    Text("立即升级")
+                    Text(L("立即升级", "Upgrade Now"))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -113,7 +113,7 @@ struct SubscriptionManagementView: View {
 
     private var usageSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("今日用量")
+            Text(L("今日用量", "Today's Usage"))
                 .font(.system(size: 16, weight: .bold))
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
@@ -140,7 +140,7 @@ struct SubscriptionManagementView: View {
                         Image(systemName: "gear")
                             .foregroundColor(.gray)
                             .frame(width: 32)
-                        Text("管理订阅")
+                        Text(L("管理订阅", "Manage Subscription"))
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.primary)
                         Spacer()
@@ -161,7 +161,7 @@ struct SubscriptionManagementView: View {
                     Image(systemName: "arrow.counterclockwise")
                         .foregroundColor(.gray)
                         .frame(width: 32)
-                    Text("恢复购买")
+                    Text(L("恢复购买", "Restore Purchases"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.primary)
                     Spacer()
@@ -197,7 +197,7 @@ struct UsageCard: View {
                 .font(.system(size: 13, weight: .medium))
 
             if storeManager.isPremium && limit == Int.max {
-                Text("无限")
+                Text(L("无限", "Unlimited"))
                     .font(.system(size: 12))
                     .foregroundColor(.green)
             } else {

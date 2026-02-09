@@ -19,10 +19,10 @@ enum PetpalFeature: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .chat:        return "AI 聊天"
-        case .mindReader:  return "读心术"
-        case .petArt:      return "艺术照"
-        case .personality: return "性格分析"
+        case .chat:        return L("AI 聊天", "AI Chat")
+        case .mindReader:  return L("读心术", "Mind Reader")
+        case .petArt:      return L("艺术照", "Pet Art")
+        case .personality: return L("性格分析", "Personality")
         }
     }
 
@@ -99,6 +99,10 @@ final class UsageManager: ObservableObject {
 
     private init() {
         refreshLocalCounts()
+        // 启动时从服务端同步用量和余额（后台执行，不阻塞）
+        Task {
+            await syncFromServer()
+        }
     }
 
     // MARK: - Check If Feature Can Be Used
@@ -143,19 +147,19 @@ final class UsageManager: ObservableObject {
 
         if isPremium {
             if limit == Int.max {
-                return "会员无限使用"
+                return L("会员无限使用", "Unlimited (Premium)")
             }
-            return "今日已用 \(used)/\(limit) 次"
+            return L("今日已用 \(used)/\(limit) 次", "\(used)/\(limit) used today")
         }
 
         let freeLimit = FreeTierLimit.limit(for: feature)
         if let daily = freeLimit.daily {
-            return "今日已用 \(used)/\(daily) 次（免费额度）"
+            return L("今日已用 \(used)/\(daily) 次（免费额度）", "\(used)/\(daily) used today (free tier)")
         } else if let weekly = freeLimit.weekly {
             let weekUsed = getWeeklyCount(feature)
-            return "本周已用 \(weekUsed)/\(weekly) 次（免费额度）"
+            return L("本周已用 \(weekUsed)/\(weekly) 次（免费额度）", "\(weekUsed)/\(weekly) used this week (free tier)")
         } else if freeLimit.perPet != nil {
-            return used > 0 ? "已分析过（免费额度已用）" : "免费额度 1 次"
+            return used > 0 ? L("已分析过（免费额度已用）", "Analyzed (free quota used)") : L("免费额度 1 次", "1 free analysis")
         }
         return ""
     }
@@ -304,10 +308,131 @@ final class UsageManager: ObservableObject {
 
     // MARK: - Server Sync
 
+    /// 从服务端拉取用量和消耗品余额，更新本地缓存
+    func syncFromServer() async {
+        guard let userID = AuthManager.shared.currentUserID else { return }
+
+        let baseURL = SupabaseConfig.projectURL
+
+        // 1. 拉取今日用量
+        await syncDailyUsageFromServer(userID: userID, baseURL: baseURL)
+
+        // 2. 拉取本周用量
+        await syncWeeklyUsageFromServer(userID: userID, baseURL: baseURL)
+
+        // 3. 拉取消耗品余额
+        await syncConsumableBalanceFromServer(userID: userID, baseURL: baseURL)
+
+        // 刷新 published 数据
+        refreshLocalCounts()
+
+        print("✅ [UsageManager] 已从服务端同步用量和余额")
+    }
+
+    private func syncDailyUsageFromServer(userID: String, baseURL: String) async {
+        let today = dateFormatter.string(from: Date())
+        let todayStart = "\(today)T00:00:00+08:00"
+
+        guard let url = URL(string: "\(baseURL)/rest/v1/user_usage?user_id=eq.\(userID)&used_at=gte.\(todayStart)&select=feature") else { return }
+
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+
+            if let records = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                // 按 feature 分组计数
+                var counts: [String: Int] = [:]
+                for record in records {
+                    if let feature = record["feature"] as? String {
+                        counts[feature, default: 0] += 1
+                    }
+                }
+                // 更新本地 UserDefaults
+                for feature in PetpalFeature.allCases {
+                    let count = counts[feature.rawValue] ?? 0
+                    let key = dailyKey(feature)
+                    defaults.set(count, forKey: key)
+                }
+            }
+        } catch {
+            print("⚠️ [UsageManager] 同步日用量失败: \(error)")
+        }
+    }
+
+    private func syncWeeklyUsageFromServer(userID: String, baseURL: String) async {
+        // 计算本周一的日期
+        let calendar = Calendar(identifier: .iso8601)
+        guard let weekStart = calendar.dateInterval(of: .weekOfYear, for: Date())?.start else { return }
+        let weekStartStr = dateFormatter.string(from: weekStart)
+        let weekStartISO = "\(weekStartStr)T00:00:00+08:00"
+
+        guard let url = URL(string: "\(baseURL)/rest/v1/user_usage?user_id=eq.\(userID)&used_at=gte.\(weekStartISO)&select=feature") else { return }
+
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+
+            if let records = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                var counts: [String: Int] = [:]
+                for record in records {
+                    if let feature = record["feature"] as? String {
+                        counts[feature, default: 0] += 1
+                    }
+                }
+                for feature in PetpalFeature.allCases {
+                    let count = counts[feature.rawValue] ?? 0
+                    let key = weeklyKey(feature)
+                    defaults.set(count, forKey: key)
+                }
+            }
+        } catch {
+            print("⚠️ [UsageManager] 同步周用量失败: \(error)")
+        }
+    }
+
+    private func syncConsumableBalanceFromServer(userID: String, baseURL: String) async {
+        guard let url = URL(string: "\(baseURL)/rest/v1/user_consumable_balance?user_id=eq.\(userID)&select=product_id,remaining") else { return }
+
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+
+            if let records = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                var chatBalance = 0
+                var artBalance = 0
+                for record in records {
+                    let productId = record["product_id"] as? String ?? ""
+                    let remaining = record["remaining"] as? Int ?? 0
+                    if productId == StoreProduct.chatPack50 {
+                        chatBalance += remaining
+                    } else if productId == StoreProduct.artSingle {
+                        artBalance += remaining
+                    }
+                }
+                defaults.set(chatBalance, forKey: "consumable_\(userID)_chat_balance")
+                defaults.set(artBalance, forKey: "consumable_\(userID)_art_balance")
+            }
+        } catch {
+            print("⚠️ [UsageManager] 同步消耗品余额失败: \(error)")
+        }
+    }
+
     private static func syncUsageToServer(feature: PetpalFeature) async {
         guard let userID = await MainActor.run(body: { AuthManager.shared.currentUserID }) else { return }
 
-        guard let url = URL(string: "https://rdimpabyudcqemefldgv.supabase.co/rest/v1/user_usage") else { return }
+        guard let url = URL(string: "\(SupabaseConfig.projectURL)/rest/v1/user_usage") else { return }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

@@ -63,13 +63,13 @@ struct VaccineReminderView: View {
                 .padding()
             }
             .background(Color.gray.opacity(0.1))
-            .navigationTitle("\(petName)的疫苗")
+            .navigationTitle(L("\(petName)的疫苗", "\(petName)'s Vaccines"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         dismiss()
                     }
                 }
@@ -97,7 +97,7 @@ struct VaccineReminderView: View {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(.orange)
-                        Text("即将到期")
+                        Text(L("即将到期", "Due Soon"))
                             .font(.headline)
                     }
 
@@ -114,7 +114,7 @@ struct VaccineReminderView: View {
 
     private var allVaccinesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("疫苗记录")
+            Text(L("疫苗记录", "Vaccines"))
                 .font(.headline)
                 .padding(.top, 8)
 
@@ -140,14 +140,14 @@ struct UpcomingVaccineCard: View {
                     .font(.subheadline)
                     .fontWeight(.medium)
 
-                Text(daysUntil == 0 ? "今天到期" : "\(daysUntil)天后到期")
+                Text(daysUntil == 0 ? L("今天到期", "Due Today") : L("\(daysUntil)天后到期", "\(daysUntil) days until due"))
                     .font(.caption)
                     .foregroundColor(daysUntil <= 7 ? .red : .orange)
             }
 
             Spacer()
 
-            Button("预约") {
+            Button(L("预约", "Book")) {
                 // Schedule appointment
             }
             .font(.caption)
@@ -190,13 +190,13 @@ struct VaccineCard: View {
 
                 HStack(spacing: 8) {
                     if let lastDate = vaccine.lastDate {
-                        Text("上次: \(dateFormatter.string(from: lastDate))")
+                        Text(L("上次: \(dateFormatter.string(from: lastDate))", "Last: \(dateFormatter.string(from: lastDate))"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
 
                     if let nextDate = vaccine.nextDate {
-                        Text("下次: \(dateFormatter.string(from: nextDate))")
+                        Text(L("下次: \(dateFormatter.string(from: nextDate))", "Next: \(dateFormatter.string(from: nextDate))"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -205,7 +205,7 @@ struct VaccineCard: View {
 
             Spacer()
 
-            Text("每\(vaccine.interval)个月")
+            Text(L("每\(vaccine.interval)个月", "Every \(vaccine.interval) months"))
                 .font(.caption)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)

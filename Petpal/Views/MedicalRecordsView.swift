@@ -54,13 +54,13 @@ struct MedicalRecordsView: View {
                 .padding()
             }
             .background(Color.gray.opacity(0.1))
-            .navigationTitle("\(petName)的病历")
+            .navigationTitle(L("\(petName)的病历", "\(petName)'s Medical Records"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         dismiss()
                     }
                 }
@@ -81,11 +81,11 @@ struct MedicalRecordsView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.gray.opacity(0.5))
 
-            Text("暂无病历记录")
+            Text(L("暂无病历记录", "No medical records"))
                 .font(.headline)
                 .foregroundColor(.secondary)
 
-            Text("点击右上角 + 添加新记录")
+            Text(L("点击右上角 + 添加新记录", "Tap + to add records"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
         }
@@ -122,12 +122,12 @@ struct RecordCard: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                InfoRow(label: "诊断", value: record.diagnosis)
-                InfoRow(label: "治疗", value: record.treatment)
-                InfoRow(label: "医生", value: record.doctor)
+                InfoRow(label: L("诊断", "Diagnosis"), value: record.diagnosis)
+                InfoRow(label: L("治疗", "Treatment"), value: record.treatment)
+                InfoRow(label: L("医生", "Doctor"), value: record.doctor)
 
                 if !record.notes.isEmpty {
-                    InfoRow(label: "备注", value: record.notes)
+                    InfoRow(label: L("备注", "Notes"), value: record.notes)
                 }
             }
         }

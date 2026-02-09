@@ -53,7 +53,7 @@ struct MVPTabBar: View {
 
             // Tab 按钮
             HStack(spacing: 0) {
-                TabBarButton(icon: "house.fill", label: "首页", isSelected: selectedTab == 0) {
+                TabBarButton(icon: "house.fill", label: L("首页", "Home"), isSelected: selectedTab == 0) {
                     selectedTab = 0
                 }
 
@@ -61,7 +61,7 @@ struct MVPTabBar: View {
                 Spacer()
                     .frame(width: 100)
 
-                TabBarButton(icon: "person.fill", label: "我的", isSelected: selectedTab == 1) {
+                TabBarButton(icon: "person.fill", label: L("我的", "Me"), isSelected: selectedTab == 1) {
                     selectedTab = 1
                 }
             }
@@ -92,7 +92,7 @@ struct MVPTabBar: View {
                 }
                 .offset(y: -28)
 
-                Text("读心")
+                Text(L("读心", "Mind"))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundColor(.orange)
                     .offset(y: -22)
@@ -117,11 +117,11 @@ struct CustomTabBar: View {
 
             // Tab 按钮
             HStack(spacing: 0) {
-                TabBarButton(icon: "house.fill", label: "管家", isSelected: selectedTab == 0) {
+                TabBarButton(icon: "house.fill", label: L("管家", "Butler"), isSelected: selectedTab == 0) {
                     selectedTab = 0
                 }
 
-                TabBarButton(icon: "map.fill", label: "服务", isSelected: selectedTab == 1) {
+                TabBarButton(icon: "map.fill", label: L("服务", "Service"), isSelected: selectedTab == 1) {
                     selectedTab = 1
                 }
 
@@ -129,11 +129,11 @@ struct CustomTabBar: View {
                 Spacer()
                     .frame(width: 80)
 
-                TabBarButton(icon: "list.bullet.rectangle", label: "订单", isSelected: selectedTab == 2) {
+                TabBarButton(icon: "list.bullet.rectangle", label: L("订单", "Orders"), isSelected: selectedTab == 2) {
                     selectedTab = 2
                 }
 
-                TabBarButton(icon: "person.fill", label: "我的", isSelected: selectedTab == 3) {
+                TabBarButton(icon: "person.fill", label: L("我的", "Me"), isSelected: selectedTab == 3) {
                     selectedTab = 3
                 }
             }
@@ -164,7 +164,7 @@ struct CustomTabBar: View {
                 }
                 .offset(y: -24)
 
-                Text("读心")
+                Text(L("读心", "Mind"))
                     .font(.system(size: 10, weight: .bold))
                     .foregroundColor(.orange)
                     .offset(y: -18)

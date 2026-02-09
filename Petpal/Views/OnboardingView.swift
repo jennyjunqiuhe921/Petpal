@@ -14,8 +14,8 @@ struct OnboardingView: View {
     private let pages: [OnboardingPage] = [
         OnboardingPage(
             icon: "sparkles",
-            title: "欢迎来到 PetPal",
-            description: "你的专属宠物读心助手\n用 AI 读懂它的每一个小心思",
+            title: L("欢迎来到 PetPal", "Welcome to PetPal"),
+            description: L("你的专属宠物读心助手\n用 AI 读懂它的每一个小心思", "Your AI-powered pet mind reader\nUnderstand every little thought"),
             gradient: [
                 Color(red: 0.49, green: 0.23, blue: 0.93),
                 Color(red: 0.67, green: 0.31, blue: 0.87)
@@ -23,8 +23,8 @@ struct OnboardingView: View {
         ),
         OnboardingPage(
             icon: "eye.fill",
-            title: "宠物读心术",
-            description: "只需拍张照片\n就能听见它的心里话",
+            title: L("宠物读心术", "Pet Mind Reader"),
+            description: L("只需拍张照片\n就能听见它的心里话", "Just take a photo\nand hear their inner voice"),
             gradient: [
                 Color(red: 0.87, green: 0.31, blue: 0.47),
                 Color(red: 1.0, green: 0.45, blue: 0.50)
@@ -32,8 +32,8 @@ struct OnboardingView: View {
         ),
         OnboardingPage(
             icon: "brain.head.profile",
-            title: "性格深度分析",
-            description: "AI 视觉分析\n生成专属性格档案",
+            title: L("性格深度分析", "Personality Analysis"),
+            description: L("AI 视觉分析\n生成专属性格档案", "AI visual analysis\nto create a unique personality profile"),
             gradient: [
                 Color(red: 0.29, green: 0.56, blue: 0.89),
                 Color(red: 0.49, green: 0.23, blue: 0.93)
@@ -41,8 +41,8 @@ struct OnboardingView: View {
         ),
         OnboardingPage(
             icon: "message.fill",
-            title: "AI 智能对话",
-            description: "与宠物聊天互动\n建立情感连接，见证成长",
+            title: L("AI 智能对话", "AI Chat"),
+            description: L("与宠物聊天互动\n建立情感连接，见证成长", "Chat with your pet\nBuild bonds and watch them grow"),
             gradient: [
                 Color(red: 1.0, green: 0.58, blue: 0.31),
                 Color(red: 1.0, green: 0.71, blue: 0.29)
@@ -71,7 +71,7 @@ struct OnboardingView: View {
                     Button {
                         completeOnboarding()
                     } label: {
-                        Text("跳过")
+                        Text(L("跳过", "Skip"))
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(.white.opacity(0.8))
                             .padding(.horizontal, 20)
@@ -112,7 +112,7 @@ struct OnboardingView: View {
                             completeOnboarding()
                         }
                     } label: {
-                        Text(currentPage == pages.count - 1 ? "开始使用" : "下一步")
+                        Text(currentPage == pages.count - 1 ? L("开始使用", "Get Started") : L("下一步", "Next"))
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(pages[currentPage].gradient[0])
                             .frame(maxWidth: .infinity)

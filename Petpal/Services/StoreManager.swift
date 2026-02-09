@@ -94,7 +94,7 @@ final class StoreManager: ObservableObject {
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
-                await handleTransaction(transaction, productID: product.id)
+                await handleTransaction(transaction, productID: product.id, jwsRepresentation: verification.jwsRepresentation)
                 await transaction.finish()
                 purchaseInProgress = false
                 return true
@@ -192,21 +192,25 @@ final class StoreManager: ObservableObject {
         }
     }
 
-    private func handleTransaction(_ transaction: StoreKit.Transaction, productID: String) async {
+    private func handleTransaction(_ transaction: StoreKit.Transaction, productID: String, jwsRepresentation: String) async {
         if StoreProduct.subscriptionIDs.contains(productID) {
             isPremium = true
             currentSubscription = products.first { $0.id == productID }
             expirationDate = transaction.expirationDate
+        } else if StoreProduct.consumableIDs.contains(productID) {
+            let amount = productID == StoreProduct.chatPack50 ? 50 : 1
+            UsageManager.shared.addConsumable(for: productID, amount: amount)
         }
 
         // 同步到 Supabase（后台执行，不阻塞）
+        let jws = jwsRepresentation
         Task.detached { [weak self] in
-            await self?.syncTransactionToServer(transaction)
+            await self?.syncTransactionToServer(jws: jws)
         }
     }
 
-    /// 将交易同步到 Supabase verify-receipt Edge Function
-    private func syncTransactionToServer(_ transaction: StoreKit.Transaction) async {
+    /// 将交易同步到 Supabase verify-receipt Edge Function（发送 JWS 进行服务端验证）
+    private func syncTransactionToServer(jws: String) async {
         guard let userID = await MainActor.run(body: { AuthManager.shared.currentUserID }) else { return }
 
         guard let url = URL(string: "\(SupabaseConfig.functionsURL)/verify-receipt") else { return }
@@ -218,12 +222,8 @@ final class StoreManager: ObservableObject {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         let body: [String: Any] = [
-            "user_id": userID,
-            "product_id": transaction.productID,
-            "original_transaction_id": String(transaction.originalID),
-            "environment": transaction.environment.rawValue,
-            "expires_date": transaction.expirationDate?.ISO8601Format() ?? "",
-            "is_subscription": StoreProduct.subscriptionIDs.contains(transaction.productID)
+            "jws_representation": jws,
+            "user_id": userID
         ]
 
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -231,7 +231,7 @@ final class StoreManager: ObservableObject {
         do {
             let (_, response) = try await URLSession.shared.data(for: request)
             if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
-                print("✅ [StoreManager] 交易已同步到服务端")
+                print("✅ [StoreManager] 交易已同步到服务端（JWS 验证）")
             } else {
                 print("⚠️ [StoreManager] 同步交易失败，HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
             }
@@ -245,10 +245,11 @@ final class StoreManager: ObservableObject {
         Task.detached { [weak self] in
             for await result in Transaction.updates {
                 guard let self = self else { break }
+                let jws = result.jwsRepresentation
                 if let transaction = try? await MainActor.run(body: { try self.checkVerified(result) }) {
                     await MainActor.run {
                         Task {
-                            await self.handleTransaction(transaction, productID: transaction.productID)
+                            await self.handleTransaction(transaction, productID: transaction.productID, jwsRepresentation: jws)
                             await transaction.finish()
                         }
                     }

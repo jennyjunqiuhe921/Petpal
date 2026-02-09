@@ -46,13 +46,13 @@ struct PersonalityReportView: View {
                     endPoint: .bottomTrailing
                 )
             )
-            .navigationTitle("性格诊断报告")
+            .navigationTitle(L("性格分析报告", "Personality Report"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         dismiss()
                     }
                 }
@@ -74,10 +74,10 @@ struct PersonalityReportView: View {
                     )
                 )
 
-            Text("\(petName) 的性格档案")
+            Text(L("\(petName) 的性格档案", "\(petName)'s Personality Profile"))
                 .font(.title.bold())
 
-            Text("性格分析报告")
+            Text(L("性格分析报告", "Personality Report"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
         }
@@ -86,7 +86,7 @@ struct PersonalityReportView: View {
 
     private var mbtiSection: some View {
         VStack(spacing: 12) {
-            Text("性格类型")
+            Text(L("性格类型", "Personality Type"))
                 .font(.headline)
                 .foregroundColor(.secondary)
 
@@ -109,14 +109,14 @@ struct PersonalityReportView: View {
 
     private var traitsSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("性格特质")
+            Text(L("性格特质", "Traits"))
                 .font(.headline)
 
-            TraitRow(name: "攻击力", icon: "flame.fill", value: result.traits.attack, color: .red)
-            TraitRow(name: "贪吃度", icon: "fork.knife", value: result.traits.foodie, color: .orange)
-            TraitRow(name: "活力值", icon: "bolt.fill", value: result.traits.energy, color: .yellow)
-            TraitRow(name: "粘人度", icon: "heart.fill", value: result.traits.clingy, color: .pink)
-            TraitRow(name: "智商", icon: "brain.head.profile", value: result.traits.smart, color: .purple)
+            TraitRow(name: L("攻击力", "Attack"), icon: "flame.fill", value: result.traits.attack, color: .red)
+            TraitRow(name: L("贪吃度", "Foodie"), icon: "fork.knife", value: result.traits.foodie, color: .orange)
+            TraitRow(name: L("活力值", "Energy"), icon: "bolt.fill", value: result.traits.energy, color: .yellow)
+            TraitRow(name: L("粘人度", "Clingy"), icon: "heart.fill", value: result.traits.clingy, color: .pink)
+            TraitRow(name: L("智商", "IQ"), icon: "brain.head.profile", value: result.traits.smart, color: .purple)
         }
         .padding()
         .background(Color.white)
@@ -129,7 +129,7 @@ struct PersonalityReportView: View {
             HStack {
                 Image(systemName: "quote.opening")
                     .foregroundColor(.orange)
-                Text("说话风格")
+                Text(L("说话风格", "Speaking Style"))
                     .font(.headline)
             }
 
@@ -140,7 +140,7 @@ struct PersonalityReportView: View {
             HStack {
                 Image(systemName: "star.fill")
                     .foregroundColor(.yellow)
-                Text("口头禅")
+                Text(L("口头禅", "Catchphrase"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
@@ -162,7 +162,7 @@ struct PersonalityReportView: View {
             HStack {
                 Image(systemName: "sparkle")
                     .foregroundColor(.orange)
-                Text("评语")
+                Text(L("评语", "Summary"))
                     .font(.headline)
             }
 
@@ -190,7 +190,7 @@ struct PersonalityReportView: View {
             } label: {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
-                    Text("准确！保存档案")
+                    Text(L("准确！保存档案", "Accurate! Save Profile"))
                 }
                 .font(.headline)
                 .foregroundColor(.white)
@@ -211,7 +211,7 @@ struct PersonalityReportView: View {
             } label: {
                 HStack {
                     Image(systemName: "arrow.clockwise")
-                    Text("不准，重测")
+                    Text(L("不准，重测", "Redo Analysis"))
                 }
                 .font(.headline)
                 .foregroundColor(.orange)

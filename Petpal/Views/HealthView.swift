@@ -57,7 +57,7 @@ struct HealthView: View {
                             Image(systemName: "sparkles.rectangle.stack.fill")
                                 .font(.system(size: 20))
 
-                            Text("AI 任务拆分")
+                            Text(L("AI 任务拆分", "AI Tasks"))
                                 .font(.system(size: 16, weight: .bold))
 
                             Spacer()
@@ -151,7 +151,7 @@ struct HealthView: View {
                                 .tint(.white)
                                 .scaleEffect(1.5)
 
-                            Text("正在分析喵星人性格...")
+                            Text(L("正在分析喵星人性格...", "Analyzing personality..."))
                                 .font(.headline)
                                 .foregroundColor(.white)
                         }
@@ -190,15 +190,15 @@ struct HealthView: View {
 
         // 分析失败时弹一条提示
         .alert(
-            "分析失败",
+            L("分析失败", "Analysis Failed"),
             isPresented: Binding(
                 get: { personalityError != nil },
                 set: { if !$0 { personalityError = nil } }
             )
         ) {
-            Button("确定") {}
+            Button(L("确定", "OK")) {}
         } message: {
-            Text(personalityError ?? "未知错误")
+            Text(personalityError ?? L("未知错误", "Unknown error"))
         }
     }
 
@@ -284,7 +284,7 @@ struct HeaderSection: View {
                                     .cornerRadius(12)
                             }
 
-                            Text("已陪伴你 \(pet.days) 天")
+                            Text(L("已陪伴你 \(pet.days) 天", "Been with you for \(pet.days) days"))
                                 .font(.system(size: 14))
                                 .foregroundColor(.white.opacity(0.9))
                         }
@@ -316,10 +316,10 @@ struct QuickActionsCard: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack(spacing: 12) {
-                ActionButton(icon: "doc.text.fill", label: "电子病历", color: .blue, action: onMedicalRecords)
-                ActionButton(icon: "syringe.fill", label: "疫苗提醒", color: .green, action: onVaccineReminder)
-                ActionButton(icon: "scalemass.fill", label: "体重记录", color: .orange, action: onWeightLog)
-                ActionButton(icon: "flask.fill", label: "化验存档", color: .purple, action: onLabArchive)
+                ActionButton(icon: "doc.text.fill", label: L("电子病历", "Medical Records"), color: .blue, action: onMedicalRecords)
+                ActionButton(icon: "syringe.fill", label: L("疫苗提醒", "Vaccines"), color: .green, action: onVaccineReminder)
+                ActionButton(icon: "scalemass.fill", label: L("体重记录", "Weight Log"), color: .orange, action: onWeightLog)
+                ActionButton(icon: "flask.fill", label: L("化验存档", "Lab Records"), color: .purple, action: onLabArchive)
             }
         }
         .padding(24)
@@ -363,7 +363,7 @@ struct TasksCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("今日待办")
+                Text(L("今日待办", "Today's Tasks"))
                     .font(.system(size: 18, weight: .bold))
 
                 Text("\(tasks.filter { !$0.done }.count)")
@@ -450,12 +450,12 @@ struct WeightChartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("体重曲线")
+                Text(L("体重曲线", "Weight Chart"))
                     .font(.system(size: 18, weight: .bold))
 
                 Spacer()
 
-                Text("近6个月")
+                Text(L("近6个月", "Last 6 months"))
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
             }

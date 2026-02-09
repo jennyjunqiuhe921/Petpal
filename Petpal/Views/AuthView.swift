@@ -73,7 +73,7 @@ struct AuthView: View {
                             .font(.system(size: 36, weight: .bold))
                             .foregroundColor(.orange)
 
-                        Text("爱宠生活小助手")
+                        Text(L("爱宠生活小助手", "Your Pet Companion"))
                             .font(.system(size: 16))
                             .foregroundColor(.secondary)
                     }
@@ -100,7 +100,7 @@ struct AuthView: View {
                                     .fill(Color.gray.opacity(0.3))
                                     .frame(height: 1)
 
-                                Text("或者使用以下方式登录")
+                                Text(L("或者使用以下方式登录", "Or sign in with"))
                                     .font(.system(size: 12))
                                     .foregroundColor(.secondary)
 
@@ -171,14 +171,14 @@ struct AuthView: View {
             #if canImport(UIKit)
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $loginEmail,
                 keyboardType: .emailAddress
             )
             #else
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $loginEmail
             )
             #endif
@@ -186,7 +186,7 @@ struct AuthView: View {
             // 密码输入框
             AuthSecureField(
                 icon: "lock.fill",
-                placeholder: "密码",
+                placeholder: L("密码", "Password"),
                 text: $loginPassword,
                 showPassword: $showPassword
             )
@@ -197,7 +197,7 @@ struct AuthView: View {
                 Button {
                     showResetPassword = true
                 } label: {
-                    Text("忘记密码？")
+                    Text(L("忘记密码？", "Forgot password?"))
                         .font(.system(size: 14))
                         .foregroundColor(.orange)
                 }
@@ -215,7 +215,7 @@ struct AuthView: View {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                     }
-                    Text(authManager.isLoading ? "登录中..." : "登录")
+                    Text(authManager.isLoading ? L("登录中...", "Signing in...") : L("登录", "Sign In"))
                         .font(.system(size: 16, weight: .semibold))
                 }
                 .foregroundColor(.white)
@@ -246,28 +246,28 @@ struct AuthView: View {
     // 注册：邮箱和密码输入
     private var stepOneEmailPasswordInput: some View {
         VStack(spacing: 20) {
-            Text("创建账户")
+            Text(L("创建账户", "Create Account"))
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
 
             #if canImport(UIKit)
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $registerEmail,
                 keyboardType: .emailAddress
             )
             #else
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $registerEmail
             )
             #endif
 
             AuthSecureField(
                 icon: "lock.fill",
-                placeholder: "密码（至少 6 位）",
+                placeholder: L("密码（至少 6 位）", "Password (min 6 chars)"),
                 text: $registerPassword,
                 showPassword: $showRegisterPassword
             )
@@ -285,7 +285,7 @@ struct AuthView: View {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                     }
-                    Text(authManager.isLoading ? "注册中..." : "注册")
+                    Text(authManager.isLoading ? L("注册中...", "Signing up...") : L("注册", "Sign Up"))
                         .font(.system(size: 16, weight: .semibold))
                 }
                 .foregroundColor(.white)
@@ -311,7 +311,7 @@ struct AuthView: View {
         HStack(spacing: 16) {
             // Apple 登录
             Button {
-                showToastMessage("Apple 登录即将开放")
+                showToastMessage(L("Apple 登录即将开放", "Apple Sign-In coming soon"))
             } label: {
                 HStack {
                     Image(systemName: "apple.logo")
@@ -372,9 +372,9 @@ struct AuthView: View {
 
     private var passwordStrengthText: String {
         switch passwordStrength {
-        case 0...1: return "密码强度：弱"
-        case 2...3: return "密码强度：中"
-        case 4...5: return "密码强度：强"
+        case 0...1: return L("密码强度：弱", "Strength: Weak")
+        case 2...3: return L("密码强度：中", "Strength: Medium")
+        case 4...5: return L("密码强度：强", "Strength: Strong")
         default: return ""
         }
     }
@@ -417,13 +417,13 @@ struct TabSwitcher: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            AuthTabButton(title: "登录", isSelected: selectedTab == .login, animation: animation) {
+            AuthTabButton(title: L("登录", "Sign In"), isSelected: selectedTab == .login, animation: animation) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                     selectedTab = .login
                 }
             }
 
-            AuthTabButton(title: "注册", isSelected: selectedTab == .register, animation: animation) {
+            AuthTabButton(title: L("注册", "Sign Up"), isSelected: selectedTab == .register, animation: animation) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                     selectedTab = .register
                 }
@@ -622,11 +622,11 @@ struct ResetPasswordSheet: View {
                     .padding(.top, 80)
                 }
             }
-            .navigationTitle("找回密码 - 步骤 \(currentStep)/3")
+            .navigationTitle(L("找回密码 - 步骤", "Reset Password - Step") + " \(currentStep)/3")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("关闭") {
+                    Button(L("关闭", "Close")) {
                         print("🚪 用户点击关闭按钮")
                         currentStep = 1
                         timer?.invalidate()
@@ -651,20 +651,20 @@ struct ResetPasswordSheet: View {
                 .foregroundColor(.orange)
                 .padding(.top, 20)
 
-            Text("请输入您的邮箱")
+            Text(L("请输入您的邮箱", "Enter your email"))
                 .font(.system(size: 18, weight: .semibold))
 
             #if canImport(UIKit)
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $email,
                 keyboardType: .emailAddress
             )
             #else
             AuthTextField(
                 icon: "envelope.fill",
-                placeholder: "邮箱",
+                placeholder: L("邮箱", "Email"),
                 text: $email
             )
             #endif
@@ -711,7 +711,7 @@ struct ResetPasswordSheet: View {
                     }
                 }
             } label: {
-                Text(isLoading ? "发送中..." : "发送验证码")
+                Text(isLoading ? L("发送中...", "Sending...") : L("发送验证码", "Send Code"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -730,17 +730,17 @@ struct ResetPasswordSheet: View {
                 .foregroundColor(.orange)
                 .padding(.top, 20)
 
-            Text("验证码已发送")
+            Text(L("验证码已发送", "Code Sent"))
                 .font(.system(size: 18, weight: .semibold))
 
-            Text("请查收 \(email)")
+            Text(L("请查收", "Check your inbox:") + " \(email)")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
 
             #if canImport(UIKit)
             AuthTextField(
                 icon: "number",
-                placeholder: "请输入 6 位验证码",
+                placeholder: L("请输入 6 位验证码", "Enter 6-digit code"),
                 text: $otp,
                 keyboardType: .numberPad
             )
@@ -752,7 +752,7 @@ struct ResetPasswordSheet: View {
             #else
             AuthTextField(
                 icon: "number",
-                placeholder: "请输入 6 位验证码",
+                placeholder: L("请输入 6 位验证码", "Enter 6-digit code"),
                 text: $otp
             )
             .onChange(of: otp) { oldValue, newValue in
@@ -765,7 +765,7 @@ struct ResetPasswordSheet: View {
             HStack {
                 Spacer()
                 if canResend {
-                    Button("重新发送") {
+                    Button(L("重新发送", "Resend")) {
                         Task {
                             await MainActor.run {
                                 isLoading = true
@@ -787,7 +787,7 @@ struct ResetPasswordSheet: View {
                     }
                     .foregroundColor(.orange)
                 } else {
-                    Text("\(countdown) 秒后可重发")
+                    Text("\(countdown) " + L("秒后可重发", "seconds before resend"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }
@@ -818,7 +818,7 @@ struct ResetPasswordSheet: View {
                     }
                 }
             } label: {
-                Text(isLoading ? "验证中..." : "验证")
+                Text(isLoading ? L("验证中...", "Verifying...") : L("验证", "Verify"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -837,19 +837,19 @@ struct ResetPasswordSheet: View {
                 .foregroundColor(.orange)
                 .padding(.top, 20)
 
-            Text("设置新密码")
+            Text(L("设置新密码", "Set New Password"))
                 .font(.system(size: 18, weight: .semibold))
 
             AuthSecureField(
                 icon: "lock.fill",
-                placeholder: "新密码（至少 8 位）",
+                placeholder: L("新密码（至少 8 位）", "New password (min 8 chars)"),
                 text: $newPassword,
                 showPassword: .constant(false)
             )
 
             AuthSecureField(
                 icon: "lock.fill",
-                placeholder: "确认新密码",
+                placeholder: L("确认新密码", "Confirm password"),
                 text: $confirmPassword,
                 showPassword: .constant(false)
             )
@@ -880,7 +880,7 @@ struct ResetPasswordSheet: View {
                     }
                 }
             } label: {
-                Text(isLoading ? "重置中..." : "完成重置")
+                Text(isLoading ? L("重置中...", "Resetting...") : L("完成重置", "Reset Password"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)

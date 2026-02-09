@@ -14,6 +14,13 @@ enum PetGender: String, Codable, CaseIterable {
     case male = "公"
     case female = "母"
 
+    var localizedName: String {
+        switch self {
+        case .male: return L("公", "Male")
+        case .female: return L("母", "Female")
+        }
+    }
+
     var icon: String {
         switch self {
         case .male: return "♂"
@@ -35,6 +42,14 @@ enum PetType: String, Codable, CaseIterable {
     case cat = "猫咪"
     case other = "其他"
 
+    var localizedName: String {
+        switch self {
+        case .dog: return L("狗狗", "Dog")
+        case .cat: return L("猫咪", "Cat")
+        case .other: return L("其他", "Other")
+        }
+    }
+
     var icon: String {
         switch self {
         case .dog: return "dog.fill"
@@ -54,6 +69,23 @@ struct PersonalityTag: Identifiable, Codable, Hashable {
         self.name = name
     }
 
+    /// Localized display name (the stored `name` stays in Chinese for data consistency)
+    var localizedName: String {
+        switch name {
+        case "胆小": return L("胆小", "Timid")
+        case "粘人": return L("粘人", "Clingy")
+        case "活泼": return L("活泼", "Lively")
+        case "温顺": return L("温顺", "Gentle")
+        case "独立": return L("独立", "Independent")
+        case "好奇": return L("好奇", "Curious")
+        case "贪吃": return L("贪吃", "Foodie")
+        case "爱叫": return L("爱叫", "Vocal")
+        case "护主": return L("护主", "Protective")
+        case "毒舌": return L("毒舌", "Sassy")
+        default: return name
+        }
+    }
+
     static let availableTags: [PersonalityTag] = [
         PersonalityTag(name: "胆小"),
         PersonalityTag(name: "粘人"),
@@ -64,7 +96,7 @@ struct PersonalityTag: Identifiable, Codable, Hashable {
         PersonalityTag(name: "贪吃"),
         PersonalityTag(name: "爱叫"),
         PersonalityTag(name: "护主"),
-        PersonalityTag(name: "怕生")
+        PersonalityTag(name: "毒舌")
     ]
 }
 
@@ -204,46 +236,56 @@ struct Pet: Identifiable, Codable {
 
     // MARK: - 物种信息
 
-    /// 物种名称（优先根据 avatarName 推导，确保图标和文案一致）
+    /// 物种名称（内部 key，始终中文，用于 switch 匹配）
     var speciesName: String {
-        // 优先根据头像图标判断，避免 petType 和头像不匹配
-        switch avatarName {
-        case "dog.fill":   return "狗"
-        case "cat.fill":   return "猫"
-        case "bird.fill":  return "鸟"
-        case "fish.fill":  return "鱼"
-        case "hare.fill":  return "兔子"
-        default:
-            // 头像无法判断时，降级到 petType
-            switch petType {
-            case .dog: return "狗"
-            case .cat: return "猫"
-            case .other: return "其他"
+        // 优先根据 petType 判断（用户显式选择的类型）
+        switch petType {
+        case .dog: return "狗"
+        case .cat: return "猫"
+        case .other:
+            // other 类型降级到头像图标推断
+            switch avatarName {
+            case "bird.fill":  return "鸟"
+            case "fish.fill":  return "鱼"
+            case "hare.fill":  return "兔子"
+            default:           return "其他"
             }
+        }
+    }
+
+    /// 物种名称（UI 显示用，支持中英文）
+    var localizedSpeciesName: String {
+        switch speciesName {
+        case "狗":   return L("狗", "Dog")
+        case "猫":   return L("猫", "Cat")
+        case "鸟":   return L("鸟", "Bird")
+        case "鱼":   return L("鱼", "Fish")
+        case "兔子": return L("兔子", "Rabbit")
+        default:     return L("其他", "Other")
         }
     }
 
     /// 进入对话时的欢迎语
     var greetingMessage: String {
         switch speciesName {
-        case "狗":   return "汪汪！主人来找我玩啦！"
-        case "猫":   return "喵~ 有什么事找本喵？"
-        case "鸟":   return "咯咯~ 主人来了！快来逗我玩！"
-        case "鱼":   return "咕咕~ 主人来看本鱼啦~"
-        case "兔子": return "嘟嘟~ 主人来了！好久不见~"
-        default:     return "嘿~ 主人来找我啦！"
+        case "狗":   return L("汪汪！主人来找我玩啦！", "Woof woof! You're here to play with me!")
+        case "猫":   return L("喵~ 有什么事找本喵？", "Meow~ What do you want from me?")
+        case "鸟":   return L("咯咯~ 主人来了！快来逗我玩！", "Tweet~ You're here! Come play with me!")
+        case "鱼":   return L("咕咕~ 主人来看本鱼啦~", "Blub~ You came to see me~")
+        case "兔子": return L("嘟嘟~ 主人来了！好久不见~", "Boop~ You're here! Long time no see~")
+        default:     return L("嘿~ 主人来找我啦！", "Hey~ You came to see me!")
         }
     }
 
     /// 聊天页快捷回复
     var quickReplies: [String] {
         switch speciesName {
-        case "狗":   return ["你开心吗？", "想出去玩吗？", "饿了吗？", "你最喜欢什么？"]
-        case "猫":   return ["你在想什么？", "要吃零食吗？", "今天心情好吗？", "你爱我吗？"]
-        case "鸟":   return ["你想飞吗？", "要吃种子吗？", "今天唱歌了吗？", "你会说话吗？"]
-        case "鱼":   return ["水好吗？", "饿了吗？", "今天开心吗？", "你在想什么？"]
-        case "兔子": return ["你在啃什么？", "想跳跳吗？", "饿了吗？", "今天开心吗？"]
-        default:     return ["你开心吗？", "饿了吗？", "今天心情好吗？", "你喜欢什么？"]
+        case "狗":   return [L("你开心吗？", "Are you happy?"), L("想出去玩吗？", "Wanna go out?"), L("饿了吗？", "Hungry?"), L("你最喜欢什么？", "What's your favorite?")]
+        case "猫":   return [L("你在想什么？", "What are you thinking?"), L("要吃零食吗？", "Want a treat?"), L("今天心情好吗？", "Feeling good today?"), L("你爱我吗？", "Do you love me?")]
+        case "鸟":   return [L("你想飞吗？", "Wanna fly?"), L("要吃种子吗？", "Want some seeds?"), L("今天唱歌了吗？", "Did you sing today?"), L("你会说话吗？", "Can you talk?")]
+        case "鱼":   return [L("水好吗？", "How's the water?"), L("饿了吗？", "Hungry?"), L("今天开心吗？", "Happy today?"), L("你在想什么？", "What are you thinking?")]
+        case "兔子": return [L("你在啃什么？", "What are you nibbling?"), L("想跳跳吗？", "Wanna hop around?"), L("饿了吗？", "Hungry?"), L("今天开心吗？", "Happy today?")]
+        default:     return [L("你开心吗？", "Are you happy?"), L("饿了吗？", "Hungry?"), L("今天心情好吗？", "Feeling good today?"), L("你喜欢什么？", "What do you like?")]
         }
     }
 
@@ -274,12 +316,12 @@ struct Pet: Identifiable, Codable {
     /// 网络出错时的趣味消息
     var errorMessage: String {
         switch speciesName {
-        case "狗":   return "汪... 网络好像有问题，等下再试试~"
-        case "猫":   return "喵呜... 信号不太好，等下再聊吧~"
-        case "鸟":   return "咯咯... 信号飞走了，等下再来~"
-        case "鱼":   return "咕咕... 网络好像断了，等下再试~"
-        case "兔子": return "嘟嘟... 信号好像不太好，等下再聊~"
-        default:     return "嘿... 网络好像有点卡，等下再试试~"
+        case "狗":   return L("汪... 网络好像有问题，等下再试试~", "Woof... Network seems down, try again later~")
+        case "猫":   return L("喵呜... 信号不太好，等下再聊吧~", "Meow... Bad signal, let's chat later~")
+        case "鸟":   return L("咯咯... 信号飞走了，等下再来~", "Tweet... Signal flew away, try again later~")
+        case "鱼":   return L("咕咕... 网络好像断了，等下再试~", "Blub... Network seems down, try again~")
+        case "兔子": return L("嘟嘟... 信号好像不太好，等下再聊~", "Boop... Signal seems weak, let's chat later~")
+        default:     return L("嘿... 网络好像有点卡，等下再试试~", "Hey... Network seems laggy, try again later~")
         }
     }
 }

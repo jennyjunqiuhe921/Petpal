@@ -106,11 +106,11 @@ struct PetMemoryChatView: View {
                         .frame(width: 8, height: 8)
 
                     if let ownerName = memoryStatus?.ownerName {
-                        Text("记得你是 \(ownerName)")
+                        Text(L("记得你是 \(ownerName)", "Remembers you as \(ownerName)"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     } else {
-                        Text("在线")
+                        Text(L("在线", "Online"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     }
@@ -156,7 +156,7 @@ struct PetMemoryChatView: View {
             Image(systemName: relationshipIcon(relationship))
                 .font(.system(size: 10))
 
-            Text(relationship)
+            Text(relationshipLevelLocalized(relationship))
                 .font(.system(size: 12))
         }
         .foregroundColor(relationshipColor(relationship))
@@ -167,7 +167,9 @@ struct PetMemoryChatView: View {
     }
 
     private func relationshipIcon(_ level: String) -> String {
-        switch level {
+        let zhLevel = level
+        let enLevel = relationshipLevelLocalized(level)
+        switch zhLevel {
         case "挚爱": return "heart.fill"
         case "亲密": return "heart"
         case "熟悉": return "hand.wave"
@@ -176,11 +178,21 @@ struct PetMemoryChatView: View {
     }
 
     private func relationshipColor(_ level: String) -> Color {
-        switch level {
+        let zhLevel = level
+        switch zhLevel {
         case "挚爱": return .pink
         case "亲密": return .purple
         case "熟悉": return .blue
         default: return .gray
+        }
+    }
+
+    private func relationshipLevelLocalized(_ level: String) -> String {
+        switch level {
+        case "挚爱": return L("挚爱", "Beloved")
+        case "亲密": return L("亲密", "Close")
+        case "熟悉": return L("熟悉", "Familiar")
+        default: return level
         }
     }
 
@@ -216,8 +228,8 @@ struct PetMemoryChatView: View {
                 .foregroundColor(.purple)
 
             Text(memoryStatus?.hasDynamicMemory == true
-                 ? "\(pet.name) 记得你们之前的对话"
-                 : "开始和 \(pet.name) 聊天吧")
+                 ? L("\(pet.name) 记得你们之前的对话", "\(pet.name) remembers your previous conversations")
+                 : L("开始和 \(pet.name) 聊天吧", "Start chatting with \(pet.name)"))
                 .font(.system(size: 13))
                 .foregroundColor(.secondary)
         }
@@ -267,7 +279,7 @@ struct PetMemoryChatView: View {
             // 输入框
             HStack(spacing: 12) {
                 HStack {
-                    TextField("说点什么...", text: $inputText)
+                    TextField(L("说点什么...", "Say something..."), text: $inputText)
                         .font(.system(size: 15))
                         #if os(iOS)
                         .submitLabel(.send)
@@ -456,9 +468,9 @@ struct MemoryInfoSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("记忆状态") {
+                Section(L("记忆状态", "Memory Status")) {
                     HStack {
-                        Text("长期记忆")
+                        Text(L("长期记忆", "Long-term Memory"))
                         Spacer()
                         if memoryStatus?.hasDynamicMemory == true {
                             Image(systemName: "checkmark.circle.fill")
@@ -471,7 +483,7 @@ struct MemoryInfoSheet: View {
 
                     if let ownerName = memoryStatus?.ownerName {
                         HStack {
-                            Text("记得主人名字")
+                            Text(L("记得主人名字", "Remembers Owner's Name"))
                             Spacer()
                             Text(ownerName)
                                 .foregroundColor(.secondary)
@@ -480,7 +492,7 @@ struct MemoryInfoSheet: View {
 
                     if let relationship = memoryStatus?.relationship {
                         HStack {
-                            Text("关系等级")
+                            Text(L("关系等级", "Relationship Level"))
                             Spacer()
                             Text(relationship)
                                 .foregroundColor(.purple)
@@ -490,7 +502,7 @@ struct MemoryInfoSheet: View {
 
                 if let dm = pet.dynamicMemory {
                     if let likes = dm.likes, !likes.isEmpty {
-                        Section("记得你喜欢") {
+                        Section(L("记得你喜欢", "Remembers You Like")) {
                             ForEach(likes, id: \.self) { item in
                                 Text(item)
                             }
@@ -498,7 +510,7 @@ struct MemoryInfoSheet: View {
                     }
 
                     if let dislikes = dm.dislikes, !dislikes.isEmpty {
-                        Section("记得你不喜欢") {
+                        Section(L("记得你不喜欢", "Remembers You Dislike")) {
                             ForEach(dislikes, id: \.self) { item in
                                 Text(item)
                             }
@@ -506,18 +518,18 @@ struct MemoryInfoSheet: View {
                     }
                 }
 
-                Section("说明") {
-                    Text("\(pet.name) 会记住你们的对话内容，并随着互动不断进化性格。")
+                Section(L("说明", "Note")) {
+                    Text(L("\(pet.name) 会记住你们的对话内容，并随着互动不断进化性格。", "\(pet.name) will remember your conversations and evolve their personality over time."))
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
             }
-            .navigationTitle("\(pet.name) 的记忆")
+            .navigationTitle(L("\(pet.name) 的记忆", "\(pet.name)'s Memory"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L("完成", "Done")) {
                         dismiss()
                     }
                 }
