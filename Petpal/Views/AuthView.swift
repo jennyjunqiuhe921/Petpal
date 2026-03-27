@@ -92,28 +92,7 @@ struct AuthView: View {
                     }
                     .padding(.horizontal, 32)
 
-                    // 分隔线和第三方登录
-                    if selectedTab == .login {
-                        VStack(spacing: 20) {
-                            HStack {
-                                Rectangle()
-                                    .fill(Color.gray.opacity(0.3))
-                                    .frame(height: 1)
-
-                                Text(L("或者使用以下方式登录", "Or sign in with"))
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
-
-                                Rectangle()
-                                    .fill(Color.gray.opacity(0.3))
-                                    .frame(height: 1)
-                            }
-                            .padding(.horizontal, 32)
-
-                            thirdPartyLoginButtons
-                        }
-                        .padding(.top, 8)
-                    }
+                    // 第三方登录暂时隐藏（Sign in with Apple 实现后再开放）
                 }
                 .padding(.bottom, 40)
             }
