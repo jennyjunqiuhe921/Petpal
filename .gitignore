@@ -10,6 +10,7 @@ flutter_petpal/.env
 # ============================================
 # iOS
 Petpal/Config/APIConfig.swift
+Petpal/APIConfig.swift
 
 # Flutter
 flutter_petpal/lib/config/api_config.dart
